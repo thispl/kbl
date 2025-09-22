@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "employee",
+  "gender",
   "employee_name",
   "user_id",
   "designation",
@@ -20,12 +21,15 @@
   "date_of_joining",
   "column_break_7",
   "requested_relieving_date",
+  "resignation_letter_date",
   "relieving_date",
   "reason",
   "hod_relieving_date",
   "amended_from",
   "posting_date",
-  "check"
+  "references_number",
+  "check",
+  "trigger_box"
  ],
  "fields": [
   {
@@ -80,7 +84,8 @@
    "fieldname": "relieving_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Relieving Date"
+   "label": "Relieving Date",
+   "reqd": 1
   },
   {
    "fieldname": "reason",
@@ -163,9 +168,9 @@
    "fetch_if_empty": 1,
    "fieldname": "reports_to",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Reports To",
-   "options": "Employee",
-   "reqd": 1
+   "options": "Employee"
   },
   {
    "fetch_from": "employee.branch",
@@ -174,12 +179,41 @@
    "fieldtype": "Link",
    "label": "Branch",
    "options": "Branch"
+  },
+  {
+   "allow_on_submit": 1,
+   "fetch_from": "employee.gender",
+   "fetch_if_empty": 1,
+   "fieldname": "gender",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Gender",
+   "options": "Gender"
+  },
+  {
+   "fieldname": "resignation_letter_date",
+   "fieldtype": "Date",
+   "label": "Resignation Letter Date"
+  },
+  {
+   "description": "Please provide each reference number one by one.",
+   "fieldname": "references_number",
+   "fieldtype": "Small Text",
+   "label": "Reference Number"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "trigger_box",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Trigger Box"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-07-22 12:56:22.416670",
+ "modified": "2025-07-11 11:03:26.361572",
  "modified_by": "Administrator",
  "module": "KBL",
  "name": "Resignation Form",

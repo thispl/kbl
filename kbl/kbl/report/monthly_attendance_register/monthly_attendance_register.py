@@ -102,7 +102,8 @@ def get_attendance_data(employee, attendance_date):
 			if holiday_type and status != "On Leave":
 				status = holiday_type
 			elif holiday_type and status == "On Leave":
-				status = frappe.get_value('Attendance', {'employee': employee, 'attendance_date': attendance_date}, 'leave_type')
+				status = holiday_type
+				# status = frappe.get_value('Attendance', {'employee': employee, 'attendance_date': attendance_date}, 'leave_type')
 			elif status == "On Leave" and not holiday_type:
 				status = frappe.get_value('Attendance', {'employee': employee, 'attendance_date': attendance_date}, 'leave_type')
 					

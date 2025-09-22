@@ -28,10 +28,10 @@ class ContractRenewalForm(Document):
             recipients = emp_user_id,
             cc=approvers, 
             subject="Contract Renewal Letter",
-            message="""<p>Dear {}</p><br>
-                <p>We are pleased to let you know that your contract has been renewed. Please find the attached contract renewal letter for information and records. Kindly send us the signed renewal letter as a token of your acceptance and share it with us at hrops@kblservices.in.</p><br>
-                <p>In case of any assistance, please feel free to contact the HR department.</p><br><br>
-                Regards,<br> HR Department,<br> KBL Services Ltd, Bengaluru-08041251494
+            message="""<p style="font-family:Calibri, sans-serif;">Dear {}</p><br>
+                <p style="font-family:Calibri, sans-serif;">We are pleased to let you know that your contract has been renewed. Please find the attached contract renewal letter for information and records. Kindly send us the signed renewal letter as a token of your acceptance and share it with us at hrops@kblservices.in.</p><br>
+                <p style="font-family:Calibri, sans-serif;">In case of any assistance, please feel free to contact the HR department.</p><br><br>
+                <p style="font-family:Calibri, sans-serif;">Regards,<br> HR Department,<br> KBL Services Ltd, Bengaluru-08041251494</p>
             """.format(self.employee_name),
             attachments=[frappe.attach_print("Contract Renewal Form", self.name,file_name="Contract Renewal Form ", print_format="Contract Renewal Form")]
            

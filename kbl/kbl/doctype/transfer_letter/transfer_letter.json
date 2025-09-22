@@ -1,0 +1,191 @@
+{
+ "actions": [],
+ "autoname": "TL-.YYYY.-.#####",
+ "creation": "2024-09-28 13:05:53.926589",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "department",
+  "designation",
+  "present_branch",
+  "column_break_5",
+  "date",
+  "transfer_from_date",
+  "outward_register_number",
+  "ctc_amount",
+  "section_break_8",
+  "transfer_branch_name",
+  "transfer_branch_address",
+  "branch_mail_id",
+  "column_break_12",
+  "cc_1",
+  "cc2",
+  "cc3",
+  "amended_from",
+  "section_break_19",
+  "references_number"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outward_register_number",
+   "fieldtype": "Data",
+   "label": "Outward Register Number"
+  },
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Issue Date"
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation ",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Data",
+   "label": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transfer_from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Transfer from date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "transfer_branch_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Transfer Branch name",
+   "options": "Branch",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "transfer_branch_name.branch_address",
+   "fieldname": "transfer_branch_address",
+   "fieldtype": "Data",
+   "label": "Transfer Branch Address",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.branch_mail_id",
+   "fetch_if_empty": 1,
+   "fieldname": "branch_mail_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Branch Mail ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cc_1",
+   "fieldtype": "Data",
+   "label": "Cc 1",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cc2",
+   "fieldtype": "Data",
+   "label": "Cc2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cc3",
+   "fieldtype": "Data",
+   "label": "Cc3",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Transfer Letter",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_8",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ctc_amount",
+   "fieldtype": "Currency",
+   "label": "CTC Amount"
+  },
+  {
+   "fieldname": "section_break_19",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Please provide each reference number one by one.\n",
+   "fieldname": "references_number",
+   "fieldtype": "Small Text",
+   "label": "Reference Number"
+  },
+  {
+   "fetch_from": "employee.branch",
+   "fetch_if_empty": 1,
+   "fieldname": "present_branch",
+   "fieldtype": "Data",
+   "label": "Present Branch",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-07-11 12:05:48.003408",
+ "modified_by": "Administrator",
+ "module": "KBL",
+ "name": "Transfer Letter",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

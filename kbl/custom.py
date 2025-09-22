@@ -27,6 +27,7 @@ def update_website_context(context):
 
 @frappe.whitelist()
 def create_employee_onboarding(doc,method):
+    # create employee onboarding document when job applicant is present
     if doc.job_applicant:
         emp_onboarding = frappe.new_doc('Employee Onboarding')
         emp_onboarding_template = frappe.get_all('Employee Boarding Activity',{'parent':"HR-EMP-ONT-00003"},['activity_name'])
@@ -86,6 +87,7 @@ def add_arole(email):
 
 @frappe.whitelist()
 def add_user_permission(email,job_applicant):
+    # create user for job applicant
     frappe.errprint(job_applicant)
     user_permission = frappe.db.exists('User Permission',{'user':email,'allow':'Job Applicant','for_value':job_applicant})
     if not user_permission:
@@ -114,7 +116,7 @@ def add_user_permission(email,job_applicant):
     
 @frappe.whitelist()
 def update_user(doc,method):
-    
+    # update role profile to employee on every update in employee
     if doc.user_id:
         user = frappe.get_doc('User',doc.user_id)
         user.role_profile_name = 'Employee'
@@ -124,7 +126,7 @@ def update_user(doc,method):
 
 @frappe.whitelist()
 def block_attendance(attendance_date,employee):
-    # attendance_date = datetime.strptime(attendance_date,"%Y-%m-%d").date()
+    # to block attendance of a designation in particular date
     employee_designation = frappe.get_value("Employee",{"name":employee},"designation")
     blocked_date = frappe.db.get_single_value('Block Attendance', 'block_date')
     blocked_designation = frappe.db.get_single_value('Block Attendance', 'designation')
@@ -132,25 +134,25 @@ def block_attendance(attendance_date,employee):
         frappe.errprint("blocked")
         return 'Blocked'
 
-@frappe.whitelist()
-def att_time_restriction(attendance_date,employee):
-    if frappe.session.user != "nandan.mn@gmail.com" or frappe.session.user != "madhavishanbogh143@gmail.com":
-        from frappe.utils import add_to_date
-        time = nowtime()
-        emp_shift = frappe.db.get_value('Employee',{"name":employee},'shift_type')
-        current_date = datetime.today()
-        attendance_date = datetime.strptime(attendance_date,'%Y-%m-%d')
-        previous_date = current_date + timedelta(days=-1)
-        if attendance_date.date() <= previous_date.date():
-            return 'Previous Day'
-        if emp_shift == 'Night Shift':
-            if datetime.strptime(time,'%H:%M:%S.%f').time()  > datetime.strptime('21:30', '%H:%M').time():
+# @frappe.whitelist()
+# def att_time_restriction(attendance_date,employee):
+#     if frappe.session.user != "nandan.mn@gmail.com" or frappe.session.user != "madhavishanbogh143@gmail.com":
+#         from frappe.utils import add_to_date
+#         time = nowtime()
+#         emp_shift = frappe.db.get_value('Employee',{"name":employee},'shift_type')
+#         current_date = datetime.today()
+#         attendance_date = datetime.strptime(attendance_date,'%Y-%m-%d')
+#         previous_date = current_date + timedelta(days=-1)
+#         if attendance_date.date() <= previous_date.date():
+#             return 'Previous Day'
+#         if emp_shift == 'Night Shift':
+#             if datetime.strptime(time,'%H:%M:%S.%f').time()  > datetime.strptime('21:30', '%H:%M').time():
 
-                return 'Late Entry'
-        else:  
-            if datetime.strptime(time,'%H:%M:%S.%f').time()  > datetime.strptime('11:30', '%H:%M').time():        
+#                 return 'Late Entry'
+#         else:  
+#             if datetime.strptime(time,'%H:%M:%S.%f').time()  > datetime.strptime('11:30', '%H:%M').time():        
         
-                return "Late"
+#                 return "Late"
             
 @frappe.whitelist()
 def update_previous_leave_allocation_manually():
@@ -181,82 +183,82 @@ def update_previous_leave_allocation_manually():
 
 
 
-@frappe.whitelist()
-def create_sick_leave_allocation(doc, method):
-    date_of_joining = doc.date_of_joining    
-    if isinstance(date_of_joining, str):
-        try:
-            year, month, day = map(int, date_of_joining.split('-'))
-        except ValueError:
-            frappe.throw("Date of joining is not in the expected format YYYY-MM-DD")
-    elif isinstance(date_of_joining, datetime.datetime):
-        year, month, day = date_of_joining.year, date_of_joining.month, date_of_joining.day
-    else:
-        frappe.throw("Date of joining is neither a string nor a datetime object")   
-    att_date_obj = datetime.datetime(year, month, day)
-    joining_date = att_date_obj.date()
-    joining_month = att_date_obj.month
-    joining_year = att_date_obj.year + 1
-    to_date = joining_date.replace(year=joining_year) 
-    months_remaining = 12 - joining_month + 1
-    total_leave_days = (months_remaining / 12) * 7
-    total_leave_days = math.ceil(total_leave_days)
-    if not frappe.db.exists("Leave Allocation", {
-        "employee": doc.employee_number,
-        "leave_type": "Sick Leave",
-        "docstatus": 1,
-        "from_date": doc.date_of_joining,
-        "to_date": to_date
-    }):
-        sla = frappe.new_doc("Leave Allocation")
-        sla.employee = doc.employee_number
-        sla.employee_name = doc.first_name
-        sla.leave_type = "Sick Leave"
-        sla.from_date = doc.date_of_joining
-        sla.to_date = to_date
-        sla.total_leaves_allocated = 12
-        sla.new_leaves_allocated = 12
-        sla.insert(ignore_permissions=True)
-        sla.submit()
+# @frappe.whitelist()
+# def create_sick_leave_allocation(doc, method):
+#     date_of_joining = doc.date_of_joining    
+#     if isinstance(date_of_joining, str):
+#         try:
+#             year, month, day = map(int, date_of_joining.split('-'))
+#         except ValueError:
+#             frappe.throw("Date of joining is not in the expected format YYYY-MM-DD")
+#     elif isinstance(date_of_joining, datetime.datetime):
+#         year, month, day = date_of_joining.year, date_of_joining.month, date_of_joining.day
+#     else:
+#         frappe.throw("Date of joining is neither a string nor a datetime object")   
+#     att_date_obj = datetime.datetime(year, month, day)
+#     joining_date = att_date_obj.date()
+#     joining_month = att_date_obj.month
+#     joining_year = att_date_obj.year + 1
+#     to_date = joining_date.replace(year=joining_year) 
+#     months_remaining = 12 - joining_month + 1
+#     total_leave_days = (months_remaining / 12) * 7
+#     total_leave_days = math.ceil(total_leave_days)
+#     if not frappe.db.exists("Leave Allocation", {
+#         "employee": doc.employee_number,
+#         "leave_type": "Sick Leave",
+#         "docstatus": 1,
+#         "from_date": doc.date_of_joining,
+#         "to_date": to_date
+#     }):
+#         sla = frappe.new_doc("Leave Allocation")
+#         sla.employee = doc.employee_number
+#         sla.employee_name = doc.first_name
+#         sla.leave_type = "Sick Leave"
+#         sla.from_date = doc.date_of_joining
+#         sla.to_date = to_date
+#         sla.total_leaves_allocated = 12
+#         sla.new_leaves_allocated = 12
+#         sla.insert(ignore_permissions=True)
+#         sla.submit()
 
 
-@frappe.whitelist()
-def create_privilege_leave_allocation(doc, method):
-    date_of_joining = doc.date_of_joining
-    if isinstance(date_of_joining, str):
-        year, month, day = map(int, date_of_joining.split('-'))
-    elif isinstance(date_of_joining, datetime.datetime):
-        year, month, day = date_of_joining.year, date_of_joining.month, date_of_joining.day
-    # year, month, day = map(int, doc.date_of_joining.split('-'))
-    att_date_obj = datetime.datetime(year, month, day)
-    joining_date=att_date_obj.date() 
-    # joining_date = datetime.strptime(doc.date_of_joining, '%Y-%m-%d')
-    joining_month = att_date_obj.month
-    joining_year = att_date_obj.year + 1
-    to_date = joining_date.replace(year=joining_year)
-    months_remaining = 12 - joining_month + 1
-    total_leave_days = (months_remaining / 12) * 7
-    total_leave_days = math.ceil(total_leave_days)
-    if not frappe.db.exists("Leave Allocation", {
-        "employee": doc.employee_number,
-        "leave_type": "Privilege Leave",
-        "docstatus": 1,
-        "from_date": doc.date_of_joining,
-        "to_date": to_date
-    }):
-        sla = frappe.new_doc("Leave Allocation")
-        sla.employee = doc.employee_number
-        sla.employee_name = doc.first_name
-        sla.leave_type = "Privilege Leave"
-        sla.from_date = doc.date_of_joining
-        sla.to_date = to_date
-        sla.total_leaves_allocated = 18
-        sla.is_carry_forward=1
-        sla.new_leaves_allocated = 18
-        sla.insert(ignore_permissions=True)
+# @frappe.whitelist()
+# def create_privilege_leave_allocation(doc, method):
+#     date_of_joining = doc.date_of_joining
+#     if isinstance(date_of_joining, str):
+#         year, month, day = map(int, date_of_joining.split('-'))
+#     elif isinstance(date_of_joining, datetime.datetime):
+#         year, month, day = date_of_joining.year, date_of_joining.month, date_of_joining.day
+#     # year, month, day = map(int, doc.date_of_joining.split('-'))
+#     att_date_obj = datetime.datetime(year, month, day)
+#     joining_date=att_date_obj.date() 
+#     # joining_date = datetime.strptime(doc.date_of_joining, '%Y-%m-%d')
+#     joining_month = att_date_obj.month
+#     joining_year = att_date_obj.year + 1
+#     to_date = joining_date.replace(year=joining_year)
+#     months_remaining = 12 - joining_month + 1
+#     total_leave_days = (months_remaining / 12) * 7
+#     total_leave_days = math.ceil(total_leave_days)
+#     if not frappe.db.exists("Leave Allocation", {
+#         "employee": doc.employee_number,
+#         "leave_type": "Privilege Leave",
+#         "docstatus": 1,
+#         "from_date": doc.date_of_joining,
+#         "to_date": to_date
+#     }):
+#         sla = frappe.new_doc("Leave Allocation")
+#         sla.employee = doc.employee_number
+#         sla.employee_name = doc.first_name
+#         sla.leave_type = "Privilege Leave"
+#         sla.from_date = doc.date_of_joining
+#         sla.to_date = to_date
+#         sla.total_leaves_allocated = 18
+#         sla.is_carry_forward=1
+#         sla.new_leaves_allocated = 18
+#         sla.insert(ignore_permissions=True)
 
-        # Submit the newly created document
-        sla.submit()
+#         # Submit the newly created document
+#         sla.submit()
 
 @frappe.whitelist()
 def before_submit(doc, method):
@@ -328,6 +330,7 @@ def get_leave_balance(employee, leave_type):
 
 @frappe.whitelist()
 def visit_report(doc,method):
+    # visit report will be sent as mail to sales manager
     data = '' 
     data += 'Dear Sir/Mam,<br>Kindly Check The Below Details For Visit Report <br><table class="table table-bordered" border="1">'
     data += '<tr><td>Visit Type</td><td>%s</td></tr>' % doc.visit_type
@@ -431,6 +434,7 @@ def visit_report(doc,method):
 
 @frappe.whitelist()
 def update_employee_no(name,employee_number):
+    # to rename the employee number using button
     emp = frappe.get_doc("Employee",name)
     emps=frappe.get_all("Employee",{"status":"Active"},['*'])
     for i in emps:
@@ -446,6 +450,7 @@ def update_employee_no(name,employee_number):
 
 @frappe.whitelist()
 def crm_att(doc,method):
+    # for sales person crm attendance will be created
     if doc.sales_person == 1:
         new_doc = frappe.new_doc('CRM Attendance')
         new_doc.employee = doc.employee  
@@ -524,6 +529,7 @@ def create_privilege_leave():
 from datetime import datetime, time
 @frappe.whitelist()
 def validate_block_att(doc,method):
+    # attendance restrictions based on shift timings
     if doc.is_new():
         from datetime import datetime, timedelta
         frappe.errprint("Hello1")
@@ -584,7 +590,7 @@ def validate_block_att(doc,method):
                             doc.late_entry=Late	
                             doc.save()
                             frappe.msgprint('Attendance marked between 10.30AM and 11:59AM will be marked as Late.')	
-                        elif datetime.now().time() > time(11, 59):
+                        elif datetime.now().time() > time(18, 59):
                             frappe.throw('Attendance cannot be marked after 11:59AM.')
                     elif attendance_date() < datetime.today().date():
                         frappe.throw('Attendance cannot be marked for past dates.')
@@ -598,6 +604,7 @@ def att_restriction():
 
 @frappe.whitelist()
 def contract_end_mail():
+    # reminder for contract end will be sent from 30 days prior
     start_date = nowdate()
     end_date = add_days(nowdate(), 30)
     count = 0
@@ -610,6 +617,7 @@ def contract_end_mail():
         SELECT name, employee_name, designation, department, contract_end_date 
         FROM `tabEmployee` 
         WHERE contract_end_date BETWEEN %s AND %s
+        AND status = 'Active'                     
     """, (start_date, end_date), as_dict=True)
     
     hod_mail = []
@@ -626,44 +634,22 @@ def contract_end_mail():
     data += '</table>'
     
     frappe.sendmail(
-        recipients=hr_user_emails,
-        cc=hod_mail,  
+        recipients=['hrops@kblservices.in'],
+        # cc=hod_mail,  
         subject='Contract End Details - {}'.format(nowdate()),
         message="""
-            Dear Sir/Madam,<br>
-            Kindly find the below List along with its Contract end Details:<br>
+            <p style ="font-family: Calibri, sans-serif;">Dear Sir/Madam,<br>
+            Please find the below list of employees due for contract renewal:<br>
             {} <br>
             Thanks & Regards,<br>
             HR Department,<br>
             KBL Services Ltd, Bengaluru<br>
-            *This email has been automatically generated. Please do not reply*
+            *This email has been automatically generated. Please do not reply*</p>
         """.format(data)
     )
 
 
 
-# @frappe.whitelist()
-# def mail_alert_for_contract_end_date():
-#     job = frappe.db.exists('Scheduled Job Type', 'contract_end_alert')
-#     if not job:
-#         sjt = frappe.new_doc("Scheduled Job Type")
-#         sjt.update({
-#             "method": 'kbl.custom.contract_end_mail',
-#             "frequency": 'Cron',
-#             "cron_format": '00 09 * * *'
-#         })
-#         sjt.save(ignore_permissions=True)
-@frappe.whitelist()
-def mail_alert_for_contract_end_date():
-    job = frappe.db.exists('Scheduled Job Type', 'contract_end_alert')
-    if not job:
-        sjt = frappe.new_doc("Scheduled Job Type")
-        sjt.update({
-            "method": 'kbl.custom.contract_end_mail',
-            "frequency": 'Cron',
-            "cron_format": '00 09 * * *'
-        })
-        sjt.save(ignore_permissions=True)
 
 @frappe.whitelist()
 def update_relieving_date(date,employee,posting_date):
@@ -671,69 +657,10 @@ def update_relieving_date(date,employee,posting_date):
     frappe.db.set_value("Employee",employee,"exit_type","Resigned")
     frappe.db.set_value("Employee",employee,"resignation_letter_date",posting_date)
 
-# @frappe.whitelist()
-# def update_warning_count(doc,method):
-#     document = frappe.db.exists("Warning Letter",{"employee",doc.employee})
-#     if not document:
-#         count = frappe.db.sql(""" SELECT COUNT(warning) AS count FROM `tabWarning Letter` WHERE employee=%s ORDER BY creation DESC """, (doc.employee,), as_dict=True)
-#         if count:
-#             warning_count = count[0]['count'] + 1
-#             frappe.db.set_value("Warning Letter", doc.name, "warning", warning_count)
-
-# @frappe.whitelist()
-# def warning_letter_mail(name,issue,user_id=None):
-# 	table_html = ''
-# 	si_list = frappe.db.sql("""SELECT * FROM `tabWarning Letter` WHERE name = %s""", (name), as_dict=True)
-# 	if si_list:
-# 		header = f"""<p style = text-align:center>Warning Letter</p>"""
-# 		regards = "Thanks & Regards"
-# 		table_html += '<table>'
-# 		for si in si_list:
-# 			img=frappe.db.get_value("File",{'name':"1a5d2a742f"},['file_url'])
-# 			depart_head = si.department_head
-# 			ksl_head = si.ksl_head
-# 			table_html += '<tr><img src="img"> </tr>'
-# 			table_html += '<tr><b>From</b></tr>'
-# 			table_html += '<tr><b>Regd. Office:</b>Hafeeza Chambers, No.111/3 (old No.74),</tr>'
-# 			table_html += '<tr>3rd Floor, A-Wing, K H Road, Bengaluru -560027,</tr>'
-# 			table_html += '<tr><b>Ph</b> : +918041212452 / 41251494,</tr>'
-# 			table_html += '<tr><b>Email</b> : info@kblservices.in,</tr>'
-# 			table_html += '<tr><b>CIN</b> : U74900KA2020PLC135108</tr>'
-# 			table_html += '<tr><b><br>To</b></tr>'
-# 			table_html += '<tr>{},</tr>'.format(si.employee_name)
-# 			table_html += '<tr><b>Employee ID</b>{},</tr>'.format(si.employee)
-# 			table_html += '<tr><b>Designation</b>{},</tr>'.format(si.designation)
-# 			table_html += '<tr><b>S/O Mr.</b>{},</tr>'.format(si.father_name)
-# 			table_html += '<tr>{}</tr>'.format(si.address)
-# 			table_html += '<tr><b><br>Sir,</b></tr>'
-# 			table_html += '<tr><b><br>Subject: {},</tr>'.format(issue)
-# 			table_html += '<tr>Ref:1)Your Appointment Letter dated{},</tr>'.format(si.doj)
-# 			table_html += '<tr>2)Our letter Ref. No KSL/P/784/000005 dated {},</tr>'.format(si.posting_date)
-# 			table_html += '<tr><br>{}</tr>'.format(si.mail_content)
-# 			table_html += '<tr><br>With Regards</tr>'
-# 			table_html += '<tr>Chandramouli Bharadwaj</tr>'
-# 			table_html += '<tr>Chief Operating Officer</tr>'
-            
-# 		table_html += '</table><br>'
-# 		subject = 'Warning Letter'
-# 		frappe.sendmail(
-# 			recipients=[user_id,depart_head,ksl_head],
-# 			subject=subject,
-# 			message=header + table_html + regards
-# 		)
-# 		frappe.db.set_value("Warning Letter",name,"check",1)
-
-# @frappe.whitelist()
-# def notification_Sent(doc,method):
-# 	subject = 'Reg. Resignation Letter'
-# 	frappe.sendmail(
-# 		recipients=doc.user_id,
-# 		subject=subject,
-# 		message='your resignation is accepted on Date (DD:MM:YYYY) and should serve notice period as per company policy'
-# 	)
 
 @frappe.whitelist()
 def email_communication(designation,template,content,region):
+    # email communication based on designation choosed
     names = []
     try:
         data = json.loads(designation)
@@ -752,14 +679,14 @@ def email_communication(designation,template,content,region):
     
     frappe.sendmail(
         recipients=emailid,
-        cc=['evasengupta@kblservices.in','hrops@kblservices.in '],
+        cc=['hrops@kblservices.in '],
         subject=template,
         message="""
-           <b> Dear Sir/Mam,<b><b>{}
+           <p style ="font-family: Calibri, sans-serif;"><b> Dear Sir/Mam,<b><b>{}
            Thanks & Regards,<br>
                     HR Department,<br>
                     KBL Services Ltd, Bengaluru<br>
-                    *This email has been automatically generated. Please do not reply*
+                    *This email has been automatically generated. Please do not reply*</p>
                 """.format(content)
     )
     region_employee(region,template,content)
@@ -767,6 +694,7 @@ def email_communication(designation,template,content,region):
 import json
 @frappe.whitelist()
 def region_employee(region,template,content):
+    # email communication based on region choosed
     names = []
     try:
         data = json.loads(region)
@@ -788,17 +716,17 @@ def region_employee(region,template,content):
         cc='',
         subject=template,
         message="""
-           <b> Dear Sir/Mam,<b><b>{}
+           <p style ="font-family: Calibri, sans-serif;"><b> Dear Sir/Mam,<b><b>{}
            Thanks & Regards,<br>
                     HR Department,<br>
                     KBL Services Ltd, Bengaluru<br>
-                    *This email has been automatically generated. Please do not reply*
+                    *This email has been automatically generated. Please do not reply*</p>
                 """.format(content)
     )
 
 @frappe.whitelist()
 def new_occurrence_count(type,emp):
-    frappe.errprint("hi")
+    # while creating new warning, the count will be updated based on the previous documents
     if frappe.db.exists("Warning Letter", {"employee":emp,"issue_type":type}):
         count = frappe.db.sql("""SELECT count(*) as count FROM `tabWarning Letter` WHERE employee = %s AND issue_type=%s ORDER BY creation DESC LIMIT 1""",(emp,type), as_dict=True)
         frappe.errprint(count[0]['count'])
@@ -807,71 +735,10 @@ def new_occurrence_count(type,emp):
         count = 1
     return count
 
-@frappe.whitelist()
-def test_contract_end_reminder():
-    start_date = nowdate()
-    end_date = add_days(nowdate(), 400)
-    
-    exp_employees = frappe.db.sql("""
-        SELECT name, employee_name, designation, department, contract_end_date
-        FROM `tabEmployee`
-        WHERE contract_end_date BETWEEN %s AND %s 
-        AND employee_number = 'KSL0531'
-        AND status = 'Active'
-    """, (start_date, end_date), as_dict=True)
-
-    for emp in exp_employees: 
-        hod = frappe.db.get_value("Employee", {"name": emp.name}, ["reports_to"])
-        hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
-        # emp_mail = frappe.db.get_value("Employee", {"name": emp.name}, ["user_id"])
-        # hod_name = frappe.db.get_value("Employee", {"name": hod}, ["employee_name"]) 
-        print(hod_mail)
-        
-        attachments = None
-        if emp.designation == 'Business Process Associate':
-            attachments = [frappe.attach_print("Employee", emp.name, file_name="Business Process Associate Contract Renewal Letter", print_format="Business Process Associate Contract Renewal")]
-        elif emp.designation == 'Customer Support Associate':
-            attachments = [frappe.attach_print("Employee", emp.name, file_name="Customer Support Associate Contract Renewal Letter", print_format="Customer Support Associate-Contract Renewal")]
-        elif emp.designation == 'CASA Marketing Associate':
-            attachments = [frappe.attach_print("Employee", emp.name, file_name="CASA Marketing Associate Contract Renewal Letter", print_format="CASA Marketing Associate Contract Renewal")]
-        elif emp.designation == 'Data Entry Operator':
-            attachments = [frappe.attach_print("Employee", emp.name, file_name="Data Entry Operator Contract Renewal Letter", print_format="Data Entry Operator-Contract Renewal")]
-        elif emp.designation == 'Direct Sales Associate-Retail':
-            attachments = [frappe.attach_print("Employee", emp.name, file_name="Direct Sales Associate Retail Contract Renewal Letter", print_format="Direct Sales Associate Retail Contract Renewal")]
-        elif emp.designation == 'Technical Support Officer':
-            attachments = [frappe.attach_print("Employee", emp.name, file_name="Technical Support Officer Contract Renewal Letter", print_format="Technical Support Officer-Contract Renewal")]
-
-        frappe.sendmail(
-            recipients='nandini.a@groupteampro.com',
-            cc='nandini.a@groupteampro.com',
-            subject='Consent for Renewal of Job Contract  - {}'.format(format_date(nowdate(), "dd-MM-yyyy")),
-            message="""
-                Dear {},<br> <br> 
-                <b>Please review the attached contract carefully, sign where indicated, and return it to the Human Resources Department to finalize the renewal process.</b> <br>
-                <br> <br><br>  
-                Thanks & Regards,<br>
-                HR Department,<br>
-                KBL Services Ltd, Bengaluru<br><br>
-                **Note:** This is an automated email notification. Please do not reply to this email.
-            """.format(emp.employee_name),
-              attachments=attachments
-        )
-        print("ok")
-
-# @frappe.whitelist()
-# def mail_cron_for_test_contract_end_reminder():
-#     job = frappe.db.exists('Scheduled Job Type', 'test_contract_end_reminder')
-#     if not job:
-#         cer = frappe.new_doc("Scheduled Job Type")
-#         cer.update({
-#             "method": 'kbl.custom.test_contract_end_reminder',
-#             "frequency": 'Cron',
-#             "cron_format": '00 09 * * *'
-#         })
-#         cer.save(ignore_permissions=True)
 
 @frappe.whitelist()
 def contract_end_reminder():
+    # mail regarding contract renewal
     start_date = nowdate()
     end_date = add_days(nowdate(),30)
     exp_employees = frappe.db.sql("""
@@ -883,16 +750,17 @@ def contract_end_reminder():
 
     for emp in exp_employees: 
         hod = frappe.db.get_value("Employee", {"name": emp.name}, ["reports_to"])
-        hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
+        # hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
         emp_mail = frappe.db.get_value("Employee", {"name": emp.name}, ["user_id"])
         hod_name = frappe.db.get_value("Employee", {"name": hod}, ["employee_name"]) 
-        print (hod)
+        # print (hod)
         frappe.sendmail(
                 recipients=emp_mail,
-                cc=hod_mail if hod_mail else [],  
+                # cc=hod_mail if hod_mail else [],  
+                cc=['hrops@kblservices.in'],
                 subject='Consent for Renewal of Job Contract  - {}'.format(nowdate()),
                 message="""
-                    Dear Sir/Madam,<br> <br> 
+                    <p style ="font-family: Calibri, sans-serif;">Dear Sir/Madam,<br> <br> 
                     We are pleased to inform you that we are extending an offer to renew your job contract with KBL Services Ltd, for a period of one year.<br>
                     We are confident that your continued presence within our organization will further contribute to our success. Therefore, we are offering you a one-year extension of your job contract. <br>
                     By signing this letter, you acknowledge your agreement to the terms and conditions outlined in your previous Offer letter shared by us. <br>
@@ -916,13 +784,14 @@ def contract_end_reminder():
                     Thanks & Regards,<br>
                     HR Department,<br>
                     KBL Services Ltd, Bengaluru<br>
-                    *This email has been automatically generated. Please do not reply*
+                    *This email has been automatically generated. Please do not reply*</p>
                 """.format(emp.employee_name,nowdate(),hod_name,emp.employee_name,nowdate())
             )
 
 
 @frappe.whitelist()
 def contract_renewal():
+    # mail regarding continuation of service
     start_date = nowdate()
     end_date = add_days(nowdate(),30)
     exp_employees = frappe.db.sql("""
@@ -932,17 +801,18 @@ def contract_renewal():
         AND status = 'Active'
     """, (start_date, end_date), as_dict=True)
     for emp in exp_employees: 
-        hod = frappe.db.get_value("Employee", {"name": emp.name}, ["reports_to"])
-        hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
+        # hod = frappe.db.get_value("Employee", {"name": emp.name}, ["reports_to"])
+        # hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
         emp_mail = frappe.db.get_value("Employee", {"name": emp.name}, ["user_id"])
-        hod_name = frappe.db.get_value("Employee", {"name": hod}, ["employee_name"]) 
-        print (hod)
+        # hod_name = frappe.db.get_value("Employee", {"name": hod}, ["employee_name"]) 
+        # print (hod)
         frappe.sendmail(
                 recipients=emp_mail,
-                cc=hod_mail if hod_mail else [],  
+                # cc=hod_mail if hod_mail else [], 
+                cc=['hrops@kblservices.in'],
                 subject='Continuation Of the Service',
                 message="""
-                    <b>Dear Sir/Madam,</b><br><br>
+                    <p style ="font-family: Calibri, sans-serif;"><b>Dear Sir/Madam,</b><br><br>
                     Mr/Ms <u><b>{}</b></u><br>
                     Emp.ID: <u><b>{}</b></u><br>
                     Designation:  <u><b>{}</b></u><br>
@@ -962,42 +832,17 @@ def contract_renewal():
                     Thanks & Regards,<br>
                     HR Department,<br>
                     KBL Services Ltd, Bengaluru<br>
-                    *This email has been automatically generated. Please do not reply*
+                    *This email has been automatically generated. Please do not reply*</p>
                 """.format(emp.employee_name,emp.name,emp.designation,emp.date_of_joining,emp.renewal_date,emp.contract_end_date)
             )
 
 
 
 
-# @frappe.whitelist()
-# def mail_alert_for_contract_end_reminder():
-#     job = frappe.db.exists('Scheduled Job Type', 'contract_end_reminder_alert')
-#     if not job:
-#         sjt = frappe.new_doc("Scheduled Job Type")
-#         sjt.update({
-#             "method": 'kbl.custom.contract_end_reminder',
-#             "frequency": 'Cron',
-#             "cron_format": '00 09 * * *'
-#         })
-#         sjt.save(ignore_permissions=True)
-
-# @frappe.whitelist()
-# def mail_alert_for_contract_renewal():
-#     job = frappe.db.exists('Scheduled Job Type', 'contract_renewal_alert')
-#     if not job:
-#         sjt = frappe.new_doc("Scheduled Job Type")
-#         sjt.update({
-#             "method": 'kbl.custom.contract_renewal',
-#             "frequency": 'Cron',
-#             "cron_format": '00 09 * * *'
-#         })
-#         sjt.save(ignore_permissions=True)
-
-
-
 @frappe.whitelist()
 def get_monthly_points(doc):
-    pips=frappe.db.get_all("Performance Improvement Plan",{'employee':doc.employee},['*'],order_by='month ASC')
+    # method to create table with the previous month and current month points
+    pips=frappe.db.get_all("Performance Improvement Plan",{'employee':doc.employee,'docstatus':['!=',2]},['*'],order_by='creation DESC', page_length = 3)
     data = '<table border=1>'
     months = []
     points = []
@@ -1021,6 +866,7 @@ def get_monthly_points(doc):
 
 @frappe.whitelist()
 def get_count(doc):
+    # method to count pip documents
     count=frappe.db.count("Performance Improvement Plan",{'employee':doc.employee})
     return count
 
@@ -1028,7 +874,7 @@ import datetime
 import calendar
 @frappe.whitelist()
 def get_date(doc):
-
+    # method to split the date for pip mail
     date_str = frappe.db.sql("""SELECT month FROM `tabPerformance Improvement Plan` WHERE employee = %s ORDER BY month DESC LIMIT 1""", (doc.employee,), as_dict=True)
 
     date = date_str[0]['month']
@@ -1044,6 +890,7 @@ def get_date(doc):
 
 @frappe.whitelist()
 def pip_mail(name,employee,branch_manager_mail_id,emp_name,cc1,cc2,cc3):
+    # method that triggers the pip mail
     date = today()
     print(date)
     cc=''
@@ -1061,33 +908,25 @@ def pip_mail(name,employee,branch_manager_mail_id,emp_name,cc1,cc2,cc3):
     user_id = frappe.get_value('Employee',{ "name":employee},['user_id'])
     frappe.sendmail(
         recipients=[user_id],
-        # recipients=[cc],
-        # recipients=['giftyannie6@gmail.com'],
         cc = [cc,cc_1,cc_2,cc_3],
         subject="PIP Letter",
-        message="""<p>Dear {},</p>
-            <p>Kindly find the attached document of PIP Letter for your reference
-            </p><br> Regards <br>KBL Service Limited""".format(emp_name),
+        message="""<p style ="font-family: Calibri, sans-serif;">Dear {},</p>
+            <p style ="font-family: Calibri, sans-serif;">Kindly find the attached document of PIP Letter for your reference
+            </p><br><br>
+            <p>Kindly go through the letter to know your performance target for this month.</p><br><br>
+            <p> For any assistance kindly contact your Business Manager/HR Department.</p><br><br>
+            <p style ="font-family: Calibri, sans-serif;"><br> Thanks&Regards, <br> HR Department, <br> KBL Service Limited, Bengaluru <br> *This email has been automatically generated. Please do not reply*</p>""".format(emp_name),
         now=True,
         attachments=[frappe.attach_print("Performance Improvement Plan", name,
             file_name=name, print_format="PIP Letter")]
     )
 
-# @frappe.whitelist()
-# def create_cfb():
-# 	job = frappe.db.exists('Scheduled Job Type', 'pip_mail')
-# 	if not job:
-# 		sjt = frappe.new_doc("Scheduled Job Type")
-# 		sjt.update({
-# 			"method" : 'kbl.custom.pip_mail',
-# 			"frequency" : 'Cron',
-# 			"cron_format" : '00 03 * * *'
-# 		})
-# 		sjt.save(ignore_permissions=True)
+
 
 
 @frappe.whitelist()
 def sal_structure(doc,method):
+    # update the salary structure in employee while submitting assignment
     # employees = frappe.get_all("Employee", {'status': 'Active'}, ["*"])
     # for employee in employees:
     #     # print(employee.name)
@@ -1106,50 +945,12 @@ def sal_structure(doc,method):
 
 
 @frappe.whitelist()
-def employee_creation(name='HR-APP-2024-00008'):
-    frappe.errprint(name)
-    edu = frappe.db.get_all('Employee Education',{'parent':name},['*'])
-    for i in edu:
-        print(i['course'],i['school_univ'],i['class_per'],i['university'],i['year_of_passing'])
-    # doc=frappe.get_doc("Job Applicant",name)
-    # joboffer=frappe.get_doc("Job Offer",{"job_applicant":name})
-    # # if not joboffer:
-    # #     frappe.throw(_("Create the Job Offer First"))
-    # bg = frappe.new_doc("Employee")
-    # bg.first_name=doc.applicant_name
-    # bg.address=doc.address_3
-    # bg.gender=doc.gender
-    # bg.job_offer=joboffer.name
-    # bg.date_of_birth=doc.date_of_birth
-    # bg.fathers_name=doc.father_husband_name
-    # bg.cell_number=doc.phone_number
-    # bg.employee_number=doc.employee_number
-    # bg.job_applicant=doc.name
-    # bg.permanent_address=doc.address_
-    # bg.current_address=doc.address_3
-    # bg.aadhar_id1=doc.aadhar_id
-    # bg.photo_attachment=doc.image
-    # bg.sslc_marksheet=doc.sslc_mark_sheets
-    # bg.puc_=doc.puc_
-    # bg.resume_attachment=doc.resume_attachment
-    # bg.upload_your_signature1=doc.upload_your_signature
-    # bg.graduation1=doc.graduation_
-    # bg.date_of_joining=str(doc.date_of_joining)
-    # bg.pan1=doc.pan
-    # bg.pg_=doc.p_g_
-    # bg.address_proof_present=doc.present_proof
-    # bg.address_proof_permanent=doc.permanent
-    # bg.releveling_letter=doc.reliving_letter
-    # bg.appointment_letter1=doc.appointment_letter
-    # bg.insert()
-    # bg.save()
-
-@frappe.whitelist()
 def attendance_correction():
     checkin = frappe.db.sql("""update `tabJob Applicant` set docstatus = 0 where name  = "AB - renishasiva14@gmail.com - customer-suuport-associate" """,as_dict = True)
 
 @frappe.whitelist()
 def applicant_creation(doc,method):
+    # mail sent to applicant as acknowledgement once it is created in ERP
     candidate=doc.email_id
     cname=doc.applicant_name
     frappe.sendmail(
@@ -1157,81 +958,44 @@ def applicant_creation(doc,method):
         cc='',  
         subject='Job Application Received',
         message="""
-            Dear {},<br>
+            <p style ="font-family: Calibri, sans-serif;">Dear {},<br>
             Thank You for Applying. We received your job application, it is currently under review.<br><br>
             Thanks & Regards,<br>
             HR Department,<br>
             KBL Services Ltd, Bengaluru<br><br>
-            <b>*This email has been automatically generated. Please do not reply*</b>
+            <b>*This email has been automatically generated. Please do not reply*</b></p>
         """.format(cname)
     )
 
-@frappe.whitelist()
-def joining_form_submission(doc,method):
-    candidate=doc.email
-    cname=doc.first_name
-    frappe.sendmail(
-        recipients=candidate,
-        cc='',  
-        subject='Joining form is Submitted',
-        message="""
-            Dear {},<br>
-            Your Joining form is submitted successfully.<br><br>
-            Thanks & Regards,<br>
-            HR Department,<br>
-            KBL Services Ltd, Bengaluru<br>
-            <b>*This email has been automatically generated. Please do not reply*</b>
-        """.format(cname)
-    )
 
 @frappe.whitelist()
-def warning_letter_mail(name,user_id, dep_id=None,branch_mail_id = None):
+def warning_letter_mail(name,user_id, issue_type, dep_id=None,branch_mail_id = None):
+    # warning letter attachment will be sent to employee when it is approved 
     frappe.errprint(dep_id)
     frappe.sendmail(
         recipients=user_id,
         cc=[dep_id,branch_mail_id],
         subject="Warning Letter",
-        message="""<p>Dear Sir/Madam,</p>
-            <p>Kindly find the attached document of Warning Letter for your reference
-            </p><br> Regards, <br> HR Department<br>KBL Services Ltd, Bengaluru""",
+        # subject= issue_type,
+        message="""<p style ="font-family: Calibri, sans-serif;">Dear Sir/Madam,</p>
+            <p style ="font-family: Calibri, sans-serif;">Kindly find the attached document of Warning Letter for your reference
+            </p><br><p style ="font-family: Calibri, sans-serif;"> Regards, <br> HR Department<br>KBL Services Ltd, Bengaluru</p>""",
         now=True,
         attachments=[frappe.attach_print("Warning Letter", name,
             file_name=name, print_format="Warning Letter")]
     )
     return "Email Successfully Sent"
     
-# @frappe.whitelist()
-# def joining_attachments(doc,method):
-# 	frappe.errprint("HIWORLD")
-# 	frappe.sendmail(
-# 		recipients=doc.applicant_email,
-# 		subject="Post Joining Documents",
-# 		message="""<p>Dear Sir/Madam,</p>
-# 			<p>Kindly find the attached documents for your reference and fill the details present in the format by taking print to complete the joining formalities.
-# 			</p><br> Regards, <br>  HR Department, <br>KBL Services Ltd, Bengaluru""",
-# 		now=True,
-# 		attachments=[frappe.attach_print("Job Offer", doc.name,
-# 			file_name="Joining Report", print_format="Joining Report"),frappe.attach_print("Job Offer", doc.name,
-# 			file_name="Reporting Form", print_format="Reporting Form"),frappe.attach_print("Job Offer", doc.name,
-# 			file_name="Checklist", print_format="Checklist"),frappe.attach_print("Job Offer", doc.name,
-# 			file_name="Form 11", print_format="Form 11"),frappe.attach_print("Job Offer", doc.name,
-# 			file_name="PF Form", print_format="PF Form"),frappe.attach_print("Job Offer", doc.name,
-# 			file_name="Undertaking Form", print_format="Undertaking Form"),frappe.attach_print("Job Offer", doc.name,
-# 			file_name="Employee Joining Kit", print_format="Employee Joining Kit"),frappe.attach_print("Job Applicant", doc.job_applicant,
-# 			file_name="Code of Conduct",print_format="Code of Conduct"),frappe.attach_print("Job Applicant", doc.job_applicant,
-# 			file_name="Code of Conduct Acknowledgement",print_format="Code of Conduct Acknowledgement"),frappe.attach_print("Job Applicant", doc.job_applicant,
-# 			file_name="Attendance Register",print_format="Attendance Register"),frappe.attach_print("Job Applicant", doc.job_applicant,
-# 			file_name="ID Card Request",print_format="ID Card Request"),frappe.attach_print("Job Applicant", doc.job_applicant,
-# 			file_name="Gratuity Policy",print_format="Gratuity Policy")]
-# 	)
+
 
 @frappe.whitelist()
 def job_opening_rename(doc,method):
-    frappe.errprint("helloworld")
+    # job opening will be renamed as same as it's job title after it is created
     frappe.rename_doc("Job Opening",doc.name,doc.job_title,force=1)
 
 @frappe.whitelist()
 def compoff_restriction(doc,method):
+    # restriction to avoid applying the comp off after 90 days from it's acual date
     if doc.leave_type=="Compensatory Leave":
         alloc = frappe.db.sql("""
             SELECT to_date,name 
@@ -1248,113 +1012,210 @@ def compoff_restriction(doc,method):
                 frappe.throw(_('Compensatory Leave should be taken within the 90 days from the allocation period'))
 
 from datetime import datetime
+# @frappe.whitelist()
+# def create_privilege_and_sick_leave_1():
+#     # sick leave and privilege leaves will be allocated every month on the same date when the employee joined
+#     current_date = date.today()
+#     emp = frappe.db.sql("""
+#         SELECT name,employee_name
+#         FROM `tabEmployee` 
+#         WHERE 
+#             DAY(date_of_joining) = %(day)s 
+#             AND status = 'Active'
+#     """, {
+#         'day': current_date.day,
+#         'month': current_date.month
+#     })
+#     # emp = frappe.db.sql("""
+#     #     SELECT name,employee_name
+#     #     FROM `tabEmployee` 
+#     #     WHERE 
+#     #         name ='KSL1739'
+#     # """)
+#     joining_year = current_date.year +1
+#     to_date = current_date.replace(year=joining_year)
+#     for e in emp:
+#         # check for PL allocation to add with existing
+#         # print(e[0])
+#         # if e[0] =='KSL0527':
+#             # print(e[0])
+#         if frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Privilege Leave","to_date": ('<=',to_date),"docstatus": 1}):
+#             latest_document = frappe.get_all(
+#                 "Leave Allocation",
+#                 filters={
+#                     "employee": e[0],
+#                     "leave_type": "Privilege Leave",
+#                     "to_date": ("<=", to_date),
+#                     "docstatus": 1,
+#                 },
+#                 order_by="to_date desc",
+#                 limit_page_length=1
+#             )
+#             la = frappe.get_doc("Leave Allocation",{'name':latest_document[0].name})
+#             if la.new_leaves_allocated < 18:
+#                 allocated_leave  = la.new_leaves_allocated + 1.5
+#                 allocated_leave_balance = 0
+#                 if allocated_leave > 18:
+#                     allocated_leave_balance  = 18 - la.new_leaves_allocated
+#                 if allocated_leave_balance > 0:
+#                     allocated_leave = la.new_leaves_allocated + allocated_leave_balance
+#                 else:
+#                     allocated_leave_balance = 1.5
+#                 la.new_leaves_allocated += allocated_leave_balance
+#                 la.total_leaves_allocated += allocated_leave_balance
+#                 la.save(ignore_permissions=True)
+#                 la.submit()   
+#         # new document created when allocation does not exists
+#         else:
+#             la = frappe.new_doc("Leave Allocation")
+#             la.employee = e[0]
+#             la.leave_type = "Privilege Leave"
+#             la.new_leaves_allocated = 1.5
+#             la.from_date = current_date
+#             la.to_date = to_date
+#             la.carry_forward=1
+#             la.save(ignore_permissions=True)
+#             la.submit()
+#         # check for SL allocation to add with existing
+#         if frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Sick Leave","to_date": ('<=',to_date),"docstatus": 1}):
+#             print("Test")
+#             print(to_date)
+#             latest_document = frappe.get_all(
+#                 "Leave Allocation",
+#                 filters={
+#                     "employee": e[0],
+#                     "leave_type": "Sick Leave",
+#                     "to_date": ("<=", to_date),
+#                     "docstatus": 1,
+#                 },
+#                 order_by="to_date desc",
+#                 limit_page_length=1
+#             )
+#             la = frappe.get_doc("Leave Allocation",{'name':latest_document[0].name})
+#             if la.new_leaves_allocated < 7:
+#                 allocated_leave_balance = 0
+#                 allocated_leave  = la.new_leaves_allocated + 1
+#                 if allocated_leave > 7:
+#                     allocated_leave_balance  = 7 - la.new_leaves_allocated
+#                 if allocated_leave_balance > 0:
+#                     allocated_leave_balance = allocated_leave_balance
+#                 else:
+#                     allocated_leave_balance = 1
+#                 la.new_leaves_allocated += allocated_leave_balance
+#                 la.total_leaves_allocated += allocated_leave_balance
+#                 la.save(ignore_permissions=True)
+#                 la.submit()   
+#         # new document created when allocation does not exists
+#         else:
+#             la = frappe.new_doc("Leave Allocation")
+#             la.employee = e[0]
+#             la.leave_type = "Sick Leave"
+#             la.new_leaves_allocated = 1
+#             la.from_date = current_date
+#             la.to_date = to_date
+#             la.save(ignore_permissions=True)
+#             la.submit()
+        
 @frappe.whitelist()
 def create_privilege_and_sick_leave_1():
     current_date = date.today()
-    print(current_date)
-    emp = frappe.db.sql("""
-        SELECT employee_number,employee_name
-        FROM `tabEmployee` 
-        WHERE 
-            DAY(date_of_joining) = %(day)s 
-            AND MONTH(date_of_joining) < %(month)s 
-            AND status = 'Active'
-    """, {
-        'day': current_date.day,
-        'month': current_date.month
-    })
+    day = current_date.day
+    month = current_date.month
+    last_day = calendar.monthrange(current_date.year, month)[1]
+    if day == last_day:
+        emp = frappe.db.sql("""
+            SELECT name, employee_name, date_of_joining
+            FROM `tabEmployee` 
+            WHERE 
+                DAY(date_of_joining) = DAY(LAST_DAY(date_of_joining))
+                AND status = 'Active'
+        """)
+    else:
+        emp = frappe.db.sql("""
+            SELECT name, employee_name, date_of_joining
+            FROM `tabEmployee` 
+            WHERE 
+                DAY(date_of_joining) = %(day)s 
+                AND status = 'Active'
+        """, {
+            'day': day
+        })
     joining_year = current_date.year + 1
     to_date = current_date.replace(year=joining_year)
-    print(to_date)
+
     for e in emp:
-        print(e[1])
-        if frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Privilege Leave","to_date": ('<=',to_date)}):
-            la = frappe.get_doc("Leave Allocation",{"employee": e[0],"leave_type": "Privilege Leave","to_date": ('<=',to_date)})
-            if la.total_leaves_allocated < 18:
-                la.new_leaves_allocated = la.new_leaves_allocated + 1.5
-                la.total_leaves_allocated = la.total_leaves_allocated +1.5
+        employee = e[0]
+
+        if frappe.db.exists("Leave Allocation", {
+            "employee": employee,
+            "leave_type": "Privilege Leave",
+            "to_date": ('<=', to_date),
+            "docstatus": 1
+        }):
+            latest_document = frappe.get_all(
+                "Leave Allocation",
+                filters={
+                    "employee": employee,
+                    "leave_type": "Privilege Leave",
+                    "to_date": ("<=", to_date),
+                    "docstatus": 1,
+                },
+                order_by="to_date desc",
+                limit_page_length=1
+            )
+            la = frappe.get_doc("Leave Allocation", latest_document[0].name)
+            
+            if la.new_leaves_allocated < 18:
+                allocated_leave_balance = min(1.5, 18 - la.new_leaves_allocated)
+                la.new_leaves_allocated += allocated_leave_balance
+                la.total_leaves_allocated += allocated_leave_balance
                 la.save(ignore_permissions=True)
-                la.submit()   
+                la.submit()
         else:
             la = frappe.new_doc("Leave Allocation")
-            la.employee = e[0]
+            la.employee = employee
             la.leave_type = "Privilege Leave"
             la.new_leaves_allocated = 1.5
             la.from_date = current_date
             la.to_date = to_date
-            la.carry_forward=1
+            la.carry_forward = 1
             la.save(ignore_permissions=True)
             la.submit()
-        if frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Sick Leave","to_date": ('<=',to_date)}):
-            la = frappe.get_doc("Leave Allocation",{"employee": e[0],"leave_type": "Sick Leave","to_date": ('<=',to_date)})
-            if la.total_leaves_allocated < 7:
-                la.new_leaves_allocated = la.new_leaves_allocated + 1
-                la.total_leaves_allocated = la.total_leaves_allocated +1
+
+        if frappe.db.exists("Leave Allocation", {
+            "employee": employee,
+            "leave_type": "Sick Leave",
+            "to_date": ('<=', to_date),
+            "docstatus": 1
+        }):
+            latest_document = frappe.get_all(
+                "Leave Allocation",
+                filters={
+                    "employee": employee,
+                    "leave_type": "Sick Leave",
+                    "to_date": ("<=", to_date),
+                    "docstatus": 1,
+                },
+                order_by="to_date desc",
+                limit_page_length=1
+            )
+            la = frappe.get_doc("Leave Allocation", latest_document[0].name)
+
+            if la.new_leaves_allocated < 7:
+                allocated_leave_balance = min(1, 7 - la.new_leaves_allocated)
+                la.new_leaves_allocated += allocated_leave_balance
+                la.total_leaves_allocated += allocated_leave_balance
                 la.save(ignore_permissions=True)
-                la.submit()   
+                la.submit()
         else:
             la = frappe.new_doc("Leave Allocation")
-            la.employee = e[0]
+            la.employee = employee
             la.leave_type = "Sick Leave"
             la.new_leaves_allocated = 1
             la.from_date = current_date
             la.to_date = to_date
             la.save(ignore_permissions=True)
             la.submit()
-        # if not frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Privilege Leave","docstatus": 1,"to_date": to_date}):
-        # 	sla = frappe.new_doc("Leave Allocation")
-        # 	sla.employee = e[0]
-        # 	sla.employee_name = e[1]
-        # 	sla.leave_type = "Privilege Leave"
-        # 	sla.from_date = current_date
-        # 	sla.to_date = to_date
-        # 	sla.total_leaves_allocated = 1.5
-        # 	sla.is_carry_forward=1
-        # 	sla.new_leaves_allocated = 1.5
-        # 	sla.save(ignore_permissions=True)
-        # 	sla.submit()
-        # else:
-        # 	sla = frappe.get_doc("Leave Allocation",{"employee": e[0],"leave_type": "Privilege Leave","docstatus": 1,"to_date": to_date})
-        # 	sla.employee = e[0]
-        # 	sla.employee_name = e[1]
-        # 	sla.leave_type = "Privilege Leave"
-        # 	sla.from_date = current_date
-        # 	sla.to_date = to_date
-        # 	sla.total_leaves_allocated += 1.5
-        # 	sla.is_carry_forward=1
-        # 	sla.new_leaves_allocated += 1.5
-        # 	sla.save(ignore_permissions=True)
-        # 	sla.submit()
-        # if not frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Sick Leave","docstatus": 1,"to_date": to_date}):
-        # 	sla = frappe.new_doc("Leave Allocation")
-        # 	sla.employee = e[0]
-        # 	sla.employee_name = e[1]
-        # 	sla.leave_type = "Sick Leave"
-        # 	sla.from_date = current_date
-        # 	sla.to_date = to_date
-        # 	sla.new_leaves_allocated = 1
-        # 	sla.save(ignore_permissions=True)
-        # 	sla.submit()
-        # else:
-        # 	sla = frappe.get_doc("Leave Allocation")
-        # 	if sla.total_leaves_allocated >8:
-        # 	sla.employee = e[0]
-        # 	sla.employee_name = e[1]
-        # 	sla.leave_type = "Sick Leave"
-        # 	sla.to_date = to_date
-        # 	sla.new_leaves_allocated = 1
-        # 	sla.save(ignore_permissions=True)
-        # 	sla.submit()
-@frappe.whitelist()
-def create_privilege_and_sick_leave():
-    job = frappe.db.exists('Scheduled Job Type', 'create_privilege_and_sick_leave_1')
-    if not job:
-        sjt = frappe.new_doc("Scheduled Job Type")
-        sjt.update({
-            "method": 'kbl.custom.create_privilege_and_sick_leave_1',
-            "frequency": 'Daily',
-        })
-        sjt.save(ignore_permissions=True)
 
 @frappe.whitelist()
 def delete_att():
@@ -1370,117 +1231,122 @@ def delete_att():
         """,(empid))
         
         if first:
-            # attendance_name = first[0][0]  
-            # attendance_datetime = first[0][1]
-            # print(attendance_name)
-            # print(attendance_datetime)
             if not frappe.db.exists("Attendance",{'employee':empid,'workflow_state':'Pending for Sales Manager','attendance_date':'2024-06-01'}):
                 print(first[0][0])
                 att_time = first[0][0]
                 status = frappe.db.sql("""update `tabAttendance` set workflow_state = 'Pending for Sales Manager' where name = %s""", (att_time,), as_dict=True)
-        
-# @frappe.whitelist()
-# def appointment_attachments(doc,method):
-# 	frappe.errprint("hello9")
-# 	frappe.sendmail(
-# 		recipients=doc.applicant_email,
-# 		cc='',
-# 		subject="Appointment Letter - KBL",
-# 		message="""<p><b>Dear {} ,</b></p>
-# 			Congratulations….<br>Please find attached the appointment letter from KBL Services Ltd.<br><br><b>Documents Required:</b><br>
-# 			Marks Sheet: SSLC and PUC, Degree also convocation certificates.<br>
-# 			Address Proof: Aadhar and Voter ID, if present address is different, then supporting proof like rental agreement is required.<br>
-# 			ID Proof: DL and PAN Card<br>
-# 			Work Experience letter.<br><br>Note: All the above documents should be separately uploaded in the link as PDFs.<br>
-# 			Background Verification is a mandatory activity for all joiners. If the BGV is positive, meaning all the records, address proofs and criminal verification being done for you should come as all clear.
-# 			This is mandatory to have continued employment in KBL Services Limited.<br><br>
-
-
-# 			<b>Please ensure fill your BackGround Verification Form immediately using the link below.</b><br>
-
-# 			https://erp.teamproit.com/bg-entry-form 
-# 			<br><br>
-# 			<br> Regards, <br>  HR Department, <br>KBL Services Ltd,Bengaluru""".format(doc.applicant_name),
-# 		attachments=[frappe.attach_print("Job Offer", doc.name,file_name="Appointment letter Form", print_format="Appointment letter Form")]
-# 	)
 
 
 @frappe.whitelist()
 def joboffer_mail(doc,method):
-    frappe.enqueue(
-        job_offer_email_list, 
-        queue="long",
-        timeout=36000,
-        is_async=True, 
-        now=False, 
-        job_name='Job Offer',
-        enqueue_after_commit=False,
-        name=doc.name,
-        branch_mail=doc.branch_mail,
-        reports_to=doc.reports_to,
-        applicant_email=doc.applicant_email,
-        applicant_name=doc.applicant_name,
-        job_applicant=doc.job_applicant,
-        first_cc=doc.cc1,
-        second_cc=doc.cc2,
-        third_cc=doc.cc3,
-        designation_name = doc.designation,
+    if doc.update_branch==0 and doc.update_offer_date==0:
+        frappe.enqueue(
+            job_offer_email_list, 
+            queue="long",
+            timeout=36000,
+            is_async=True, 
+            now=False, 
+            job_name='Job Offer',
+            enqueue_after_commit=False,
+            name=doc.name,
+            branch_mail=doc.branch_mail,
+            reports_to=doc.reports_to,
+            applicant_email=doc.applicant_email,
+            applicant_name=doc.applicant_name,
+            job_applicant=doc.job_applicant,
+            first_cc=doc.cc1,
+            second_cc=doc.cc2,
+            third_cc=doc.cc3,
+            designation_name = doc.designation,
 
 
-    )
-
-# @frappe.whitelist()
-# def job_offer_email_list(name,applicant_email,job_applicant,applicant_name,branch_mail,first_cc,second_cc,third_cc):
-#     import time
-    
-#     job_offer_emails(name,applicant_email,applicant_name,job_applicant,branch_mail,first_cc,second_cc,third_cc)
-#     job_offer_attachments(name,applicant_email,applicant_name,job_applicant,branch_mail,first_cc,second_cc,third_cc)
+        )
 
 @frappe.whitelist()
 def job_offer_emails(doc,method):
-    frappe.errprint("Appointment")
-    frappe.sendmail(
-        recipients=doc.applicant_email,
-        # delayed=0,
-        cc=['Chandramoulibharadwaj@kblservices.in','evasengupta@kblservices.in','hrops@kblservices.in',doc.branch_mail,doc.cc1,doc.cc2,doc.cc3],
-        subject="Appointment Letter - KBL",
-        message="""<p><b>Dear {} ,</b></p>
-            Congratulations….<br>Please find attached the appointment letter from KBL Services Ltd.<br><br><b>Documents Required:</b><br>
-            Marks Sheet: SSLC and PUC, Degree also convocation certificates.<br>
-            Address Proof: Aadhar and Voter ID, if present address is different, then supporting proof like rental agreement is required.<br>
-            ID Proof: DL and PAN Card<br>
-            Work Experience letter.<br><br>Note: All the above documents should be separately uploaded in the link as PDFs.<br>
-            Background Verification is a mandatory activity for all joiners. If the BGV is positive, meaning all the records, address proofs and criminal verification being done for you should come as all clear.
-            This is mandatory to have continued employment in KBL Services Limited.<br><br>
-            <b>Please ensure fill your BackGround Verification Form immediately using the link below.</b><br>
-            https://erp.teamproit.com/bg-entry-form 
-            <br><br>
-            <br> Regards, <br>  HR Department, <br>KBL Services Ltd,Bengaluru""".format(doc.applicant_name),
-           
-        attachments=[frappe.attach_print("Job Offer",doc.name,file_name="AppointmentletterForm", print_format="Appointment letter Form")]
-    )
+    # appointment letter mail triggered when job offer is approved
+    if doc.update_offer_date==1:
+        frappe.sendmail(
+            # recipients='pavithra.s@groupteampro.com',
+            recipients=doc.applicant_email,
+            cc=['Chandramoulibharadwaj@kblservices.in','hrops@kblservices.in',doc.branch_mail,doc.cc1,doc.cc2,doc.cc3,doc.cc4,doc.cc],
+            subject="Job offer - KBL",
+            message="""<p style ="font-family: Calibri, sans-serif;"><b>Dear {} ,</b></p>
+                <p style ="font-family: Calibri, sans-serif;">Congratulations….<br>Please find the attached Job offer letter from KBL Services Ltd with updated offer date.
+                
+                <br><br>
+                <br> Regards, <br>  HR Department, <br>KBL Services Ltd,Bengaluru</p>""".format(doc.applicant_name),
+            
+            attachments=[frappe.attach_print("Job Offer",doc.name,file_name="JobOffer", print_format="Updated Job Offer")]
+        )
+    elif doc.update_branch==1:
+        frappe.sendmail(
+            # recipients='pavithra.s@groupteampro.com',
+            recipients=doc.applicant_email,
+            cc=['Chandramoulibharadwaj@kblservices.in','hrops@kblservices.in',doc.branch_mail,doc.cc1,doc.cc2,doc.cc3,doc.cc4,doc.cc],
+            subject="Job offer - KBL",
+            message="""<p style ="font-family: Calibri, sans-serif;"><b>Dear {} ,</b></p>
+                <p style ="font-family: Calibri, sans-serif;">Congratulations….<br>Please find the attached Job offer letter from KBL Services Ltd with updated branch location.
+                
+                <br><br>
+                <br> Regards, <br>  HR Department, <br>KBL Services Ltd,Bengaluru</p>""".format(doc.applicant_name),
+            
+            attachments=[frappe.attach_print("Job Offer",doc.name,file_name="JobOffer", print_format="Branch updated job offer")]
+        )
+    else:
+        if doc.offer_type == 'Metro Form':
+            attachment = frappe.attach_print(
+                "Job Offer",
+                doc.name,
+                file_name=doc.applicant_name,
+                print_format="Appointment letter Form"
+            )
+        else:
+            attachment = frappe.attach_print(
+                "Job Offer",
+                doc.name,
+                file_name=doc.applicant_name + " - Non Metro",
+                print_format="Appointmnet letter (Non Metro)"
+            )
+        frappe.sendmail(
+            recipients=doc.applicant_email,
+            cc=['Chandramoulibharadwaj@kblservices.in','hrops@kblservices.in',doc.branch_mail,doc.cc1,doc.cc2,doc.cc3,doc.cc4,doc.cc],
+            subject="Appointment Letter - KBL",
+            message="""<p style ="font-family: Calibri, sans-serif;"><b>Dear {} ,</b></p>
+                <p style ="font-family: Calibri, sans-serif;">Congratulations….<br>Please find the attached appointment letter from KBL Services Ltd.<br><br><b>Documents Required:</b><br>
+                1. Marks Sheet: SSLC and PUC, Degree also convocation certificates.<br>
+                2. Address Proof: Aadhar and Voter ID, if present address is different, then supporting proof like rental agreement is required.<br>
+                3. ID Proof: DL and PAN Card<br>
+                4. Work Experience letter.<br><br>
+                Background Verification is a mandatory activity for all joiners. If the BGV is positive, meaning all the records, address proofs and criminal verification being done for you should come as all clear.<br><br>
+                This is mandatory to have continued employment in KBL Services Limited.<br><br>
+                <b>Please ensure fill your BackGround Verification Form <b>immediately</b> using the link below.</b><br>
+                https://erp.teamproit.com/bg-entry-form 
+                <br><br>
+                <br> Regards, <br>  HR Department, <br>KBL Services Ltd,<br>Bengaluru</p><br><p style ="font-family: Calibri, sans-serif;">*This email has been automatically generated. Please do not reply*</p>""".format(doc.applicant_name),
+            attachments =[attachment]
+            )
+    
 
 @frappe.whitelist()
 def job_offer_email_list(name,applicant_email,applicant_name,job_applicant,branch_mail,reports_to,first_cc,second_cc,third_cc,designation_name):
+    # mail with post joining document attachments are will be triggered when job offer is approved
     if applicant_email:
         if designation_name == 'CASA Marketing Associate':
             frappe.errprint("Attcahments")
             frappe.sendmail(
-                # delayed=1,
-                # recipients = 'jothi.m@groupteampro.com',
                 recipients=applicant_email,
-                cc=['evasengupta@kblservices.in','hrops@kblservices.in',branch_mail],
+                cc=['hrops@kblservices.in',branch_mail],
                 subject="Post Joining Documents",
-                message="""<p>Dear Sir/Madam,</p>
-                    <p>Kindly find the attached documents for your reference and fill the details present in the format by taking print to complete the joining formalities.
-                    </p><br> Do not revert to this mail, for any queries/updates pls drop a mail to hrops@kblservices.in<br> <br>Regards, <br>  HR Department, <br>KBL Services Ltd, Bengaluru""",
+                message="""<p style ="font-family: Calibri, sans-serif;">Dear Sir/Madam,</p>
+                    <p style ="font-family: Calibri, sans-serif;">Kindly find the attached documents for your reference and fill the details present in the format by taking print to complete the joining formalities.
+                    </p><br> <p style ="font-family: Calibri, sans-serif;">Do not revert to this mail, for any queries/updates pls drop a mail to hrops@kblservices.in<br> <br>Regards, <br>  HR Department, <br>KBL Services Ltd, Bengaluru</p>""",
                 now=True,
                 attachments=[frappe.attach_print("Job Offer", name,
                     file_name="Joining Report", print_format="Joining Report"),frappe.attach_print("Job Offer", name,
                     file_name="Reporting Form", print_format="Reporting Form"),frappe.attach_print("Job Offer", name,
                     file_name="Checklist", print_format="Checklist"),frappe.attach_print("Job Offer", name,
-                    file_name="Form 11", print_format="Form 11"),frappe.attach_print("Job Offer", name,
-                    file_name="PF Form", print_format="PF Form"),frappe.attach_print("Job Offer", name,
+                    file_name="Form F GTY", print_format="Form F GTY"),frappe.attach_print("Job Offer", name,
                     file_name="Undertaking Form", print_format="Undertaking Form"),frappe.attach_print("Job Offer", name,
                     file_name="Employee Joining Kit", print_format="Employee Joining Kit"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="Code of Conduct",print_format="Code of Conduct"),frappe.attach_print("Job Applicant", job_applicant,
@@ -1488,54 +1354,68 @@ def job_offer_email_list(name,applicant_email,applicant_name,job_applicant,branc
                     file_name="Attendance Register",print_format="Attendance Register"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="ID Card Request",print_format="ID Card Request"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="Gratuity Policy",print_format="Gratuity Policy"),frappe.attach_print("Job Offer", name,
-                    file_name="PF Opt Out Declaration",print_format="PF Opt Out Declaration")]
+                    file_name="Employee  ESI & PF",print_format="Employee  ESI & PF"),frappe.attach_print("Job Offer", name,
+                    file_name="Form 11",print_format="Form 11"),frappe.attach_print("Job Offer", name,
+                    file_name="PF Form",print_format="PF Form")]
             )
+            # frappe.attach_print("Job Offer", name,
+            #         file_name="PF Opt Out Declaration",print_format="PF Opt Out Declaration")
+            # frappe.attach_print("Job Offer", name,
+                    # file_name="Form 11", print_format="Form 11")
         else:
             frappe.errprint("Attcahments")
             frappe.sendmail(
                 # delayed=1,
                 # recipients = 'jothi.m@groupteampro.com',
                 recipients=applicant_email,
-                cc=['evasengupta@kblservices.in','hrops@kblservices.in',branch_mail],
+                cc=['hrops@kblservices.in',branch_mail],
                 subject="Post Joining Documents",
-                message="""<p>Dear Sir/Madam,</p>
-                    <p>Kindly find the attached documents for your reference and fill the details present in the format by taking print to complete the joining formalities.
-                    </p><br>Do not revert to this mail, for any queries/updates pls drop a mail to hrops@kblservices.in<br><br> Regards, <br>  HR Department, <br>KBL Services Ltd, Bengaluru""",
+                message="""<p style ="font-family: Calibri, sans-serif;">Dear Sir/Madam,</p>
+                    <p style ="font-family: Calibri, sans-serif;">Kindly find the attached documents for your reference and fill the details present in the format by taking print to complete the joining formalities.
+                    </p><br><p style ="font-family: Calibri, sans-serif;">Do not revert to this mail, for any queries/updates pls drop a mail to hrops@kblservices.in<br><br> Regards, <br>  HR Department, <br>KBL Services Ltd, Bengaluru</p>""",
                 now=True,
                 attachments=[frappe.attach_print("Job Offer", name,
                     file_name="Joining Report", print_format="Joining Report"),frappe.attach_print("Job Offer", name,
                     file_name="Reporting Form", print_format="Reporting Form"),frappe.attach_print("Job Offer", name,
                     file_name="Checklist", print_format="Checklist"),frappe.attach_print("Job Offer", name,
-                    file_name="Form 11", print_format="Form 11"),frappe.attach_print("Job Offer", name,
-                    file_name="PF Form", print_format="PF Form"),frappe.attach_print("Job Offer", name,
+                    file_name="Form F GTY", print_format="Form F GTY"),frappe.attach_print("Job Offer", name,
                     file_name="Undertaking Form", print_format="Undertaking Form"),frappe.attach_print("Job Offer", name,
                     file_name="Employee Joining Kit", print_format="Employee Joining Kit"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="Code of Conduct",print_format="Code of Conduct"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="Code of Conduct Acknowledgement",print_format="Code of Conduct Acknowledgement"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="Attendance Register",print_format="Attendance Register"),frappe.attach_print("Job Applicant", job_applicant,
                     file_name="ID Card Request",print_format="ID Card Request"),frappe.attach_print("Job Applicant", job_applicant,
-                    file_name="Gratuity Policy",print_format="Gratuity Policy")]
+                    file_name="Gratuity Policy",print_format="Gratuity Policy"),frappe.attach_print("Job Offer", name,
+                    file_name="Employee  ESI & PF",print_format="Employee  ESI & PF"),frappe.attach_print("Job Offer", name,
+                    file_name="Form 11",print_format="Form 11"),frappe.attach_print("Job Offer", name,
+                    file_name="PF Form",print_format="PF Form")]
             )
-    
+    # frappe.attach_print("Job Offer", name,
+    #                 file_name="Form 11", print_format="Form 11"),
      
 
 
 
 def leave_restriction_lwp_before(doc, method):
+    # when lwp is applied after an holiday and another leave application is present before the holiday, then it is restricted
     if doc.leave_type=='Leave Without Pay':
         from_date = datetime.strptime(doc.from_date, '%Y-%m-%d') if isinstance(doc.from_date, str) else doc.from_date
         holiday_list = frappe.db.get_value('Employee', doc.employee, 'holiday_list')    
         previous_date = frappe.utils.add_days(from_date, -1)    
+        count = 0
         while True:
-            day_of_week = previous_date.weekday()
-            week_number = (previous_date.day - 1) // 7 + 1     
+            count += 1
+            # day_of_week = previous_date.weekday()
+            # week_number = (previous_date.day - 1) // 7 + 1   
             is_holiday = frappe.db.exists('Holiday', {
                 'parent': holiday_list,
                 'holiday_date': previous_date.strftime('%Y-%m-%d')
-            })       
-            if not is_holiday and not (day_of_week == 5 and (week_number == 2 or week_number == 4)):
+            })
+            if not is_holiday:
                 break      
-            previous_date = frappe.utils.add_days(previous_date, -1)       
+            previous_date = frappe.utils.add_days(previous_date, -1) 
+        # check any application present on previous day   
+        
         existing_leave_from = frappe.db.exists('Leave Application', {
             'employee': doc.employee,
             'name': ('!=', doc.name),
@@ -1552,22 +1432,28 @@ def leave_restriction_lwp_before(doc, method):
             'docstatus': ('!=', 2)
         })
         
+
         if existing_leave_from or existing_leave_to:
-            frappe.throw('Another leave application found before the holiday')
+            if count != 1:
+                frappe.throw('Another leave application found before the holiday')
 
 @frappe.whitelist()
 def leave_restriction_lwp_after(doc, method):
+    # when lwp is applied before an holiday and another leave application is present after the holiday, then it is restricted
     if doc.leave_type=='Leave Without Pay':
         to_date = datetime.strptime(doc.from_date, '%Y-%m-%d') if isinstance(doc.to_date, str) else doc.to_date
         holiday_list = frappe.db.get_value('Employee', doc.employee, 'holiday_list')    
         next_day = frappe.utils.add_days(to_date, 1)
+        count = 0
         while True:
-            day_of_week = next_day.weekday()
-            week_number = (next_day.day - 1) // 7 + 1        
+            count += 1
+            # day_of_week = next_day.weekday()
+            # week_number = (next_day.day - 1) // 7 + 1        
             is_holiday = frappe.db.exists('Holiday', {'parent': holiday_list, 'holiday_date': next_day.strftime('%Y-%m-%d')})
-            if not is_holiday and not (day_of_week == 5 and (week_number == 2 or week_number == 4)):
+            if not is_holiday:
                 break
             next_day = frappe.utils.add_days(next_day, 1)
+        # check any application present on next day    
         existing_leave_from = frappe.db.exists('Leave Application', {
             'employee': doc.employee,
             'name':('!=', doc.name),
@@ -1583,10 +1469,12 @@ def leave_restriction_lwp_after(doc, method):
             'docstatus': ('!=', 2)
         })   
         if existing_leave_from or existing_leave_to:
-            frappe.throw('Another leave application found after the holiday')
+            if count != 1:
+                frappe.throw('Another leave application found after the holiday')
 
 @frappe.whitelist()
 def attachments_applicant(doc,method):
+    # method that bring the attachments from the job applicant and set it in job offer
     name=doc.name
     applicant=doc.job_applicant
     frappe.errprint("Attachments")
@@ -1605,6 +1493,8 @@ def attachments_applicant(doc,method):
     doc.previous_appointment_letter=applicant.appointment_letter
     doc.relieving_letter=applicant.reliving_letter
     doc.aadhar_=applicant.aadhar_id
+    doc.father_photo=applicant.father_photo
+    doc.mother_photo=applicant.mother_photo
     doc.save()
 frappe.whitelist()
 def create_leave_allocations():
@@ -1681,6 +1571,7 @@ def offer_correction():
 
 @frappe.whitelist()
 def contract_renewal_alert_notify():
+    # reminder mail about contract end date with line managers in the cc
     start_date = nowdate()
     end_date = add_days(nowdate(),30)
     exp_employees = frappe.db.sql("""
@@ -1691,50 +1582,477 @@ def contract_renewal_alert_notify():
     """, (start_date, end_date), as_dict=True)
     for emp in exp_employees: 
         approvers = []
-        hod = frappe.db.get_value("Employee", {"name": emp.name}, ["reports_to"])
-        hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
+        # hod = frappe.db.get_value("Employee", {"name": emp.name}, ["reports_to"])
+        # hod_mail = frappe.db.get_value("Employee", {"name": hod}, ["user_id"]) if hod else None
         emp_mail = frappe.db.get_value("Employee", {"name": emp.name}, ["user_id"])
-        hod_name = frappe.db.get_value("Employee", {"name": hod}, ["employee_name"]) 
-        lm1 = frappe.db.get_value("Employee", {"name": emp.name}, ["line_manager_1"]) 
-        lm2 = frappe.db.get_value("Employee", {"name": emp.name}, ["line_manager_2"]) 
-        line_manager_1 = frappe.db.get_value('Employee',{'name':lm1},'user_id') if lm1 else None
-        line_manager_2 = frappe.db.get_value('Employee',{'name':lm2},'user_id') if lm2 else None
-        if line_manager_1:
-            approvers.append(line_manager_1)
-        if hod_mail:
-            approvers.append(hod_mail)
-        if line_manager_2:
-            approvers.append(line_manager_2)
-        print (hod)
+        # hod_name = frappe.db.get_value("Employee", {"name": hod}, ["employee_name"]) 
+        # lm1 = frappe.db.get_value("Employee", {"name": emp.name}, ["line_manager_1"]) 
+        # lm2 = frappe.db.get_value("Employee", {"name": emp.name}, ["line_manager_2"]) 
+        # line_manager_1 = frappe.db.get_value('Employee',{'name':lm1},'user_id') if lm1 else None
+        # line_manager_2 = frappe.db.get_value('Employee',{'name':lm2},'user_id') if lm2 else None
+        # if line_manager_1:
+        #     approvers.append(line_manager_1)
+        # if hod_mail:
+        #     approvers.append(hod_mail)
+        # if line_manager_2:
+        #     approvers.append(line_manager_2)
+        # print (hod)
         frappe.sendmail(
                 recipients=emp_mail,
                 # cc=hod_mail if hod_mail else [], 
-                cc = approvers, 
+                cc = ['hrops@kblservices.in'], 
                 subject='Contract Ending Reminder',
                 message="""
-                    <b>Dear {}</b><br><br>
-                    <p>With reference to your contractual term ending at KBL Services Ltd as {}, 
+                    <p style ="font-family: Calibri, sans-serif;"><b>Dear {}</b></p><br><br>
+                    <p style ="font-family: Calibri, sans-serif;">With reference to your contractual term ending at KBL Services Ltd as {}, 
                     we would like to inform you that your contract will be ending as on {}
                     <br>
                     <br>
                     We would be pleased to hear your willingness to continue your services with us. Otherwise, kindly do write to us to hrops@kblservices.in regarding the same so that we can proceed with further formalities.
-                    </p>
-                    Thanks & Regards,<br>
+                    </p><br>
+                    <p style ="font-family: Calibri, sans-serif;">Thanks & Regards,<br>
                     HR Department,<br>
                     KBL Services Ltd, Bengaluru<br>
-                    *This email has been automatically generated. Please do not reply*
+                    *This email has been automatically generated. Please do not reply*</p>
                 """.format(emp.employee_name,emp.designation,emp.contract_end_date)
             )
 
+from datetime import datetime
 @frappe.whitelist()
-def mail_alert_for_contract_renewal_alert_notify():
-    job = frappe.db.exists('Scheduled Job Type', 'contract_renewal_alert_notify')
+def create_privilege_and_sick_leave_test():
+    # sick leave and privilege leaves will be allocated every month on the same date when the employee joined
+    current_date = '2025-02-28'
+    current_date = datetime.strptime(current_date, '%Y-%m-%d').date()
+    emp = frappe.db.sql("""
+        SELECT employee_number,employee_name
+        FROM `tabEmployee` 
+        WHERE 
+            DAY(date_of_joining) = %(day)s 
+            AND status = 'Active'
+    """, {
+        'day': current_date.day,
+        'month': current_date.month
+    })
+    joining_year = current_date.year + 1
+    to_date = current_date.replace(year=joining_year)
+    for e in emp:
+        # check for PL allocation to add with existing
+        # print(e[0])
+        if e[0] =='KSL1814':
+            # print(e[0])
+            if frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Privilege Leave","to_date": ('<=',to_date),"docstatus": 1}):
+                latest_document = frappe.get_all(
+                    "Leave Allocation",
+                    filters={
+                        "employee": e[0],
+                        "leave_type": "Privilege Leave",
+                        "to_date": ("<=", to_date),
+                        "docstatus": 1,
+                    },
+                    order_by="to_date desc",
+                    limit_page_length=1
+                )
+                la = frappe.get_doc("Leave Allocation",{'name':latest_document[0].name})
+                if la.new_leaves_allocated < 18:
+                    allocated_leave  = la.new_leaves_allocated + 1.5
+                    allocated_leave_balance = 0
+                    if allocated_leave > 18:
+                        allocated_leave_balance  = 18 - la.new_leaves_allocated
+                    if allocated_leave_balance > 0:
+                        allocated_leave = la.new_leaves_allocated + allocated_leave_balance
+                    else:
+                        allocated_leave_balance = 1.5
+                    la.new_leaves_allocated += allocated_leave_balance
+                    la.total_leaves_allocated += allocated_leave_balance
+                    la.save(ignore_permissions=True)
+                    la.submit()   
+            # new document created when allocation does not exists
+            else:
+                la = frappe.new_doc("Leave Allocation")
+                la.employee = e[0]
+                la.leave_type = "Privilege Leave"
+                la.new_leaves_allocated = 1.5
+                la.from_date = current_date
+                la.to_date = to_date
+                la.carry_forward=1
+                la.save(ignore_permissions=True)
+                la.submit()
+            # check for SL allocation to add with existing
+            if frappe.db.exists("Leave Allocation", {"employee": e[0],"leave_type": "Sick Leave","to_date": ('<=',to_date),"docstatus": 1}):
+                latest_document = frappe.get_all(
+                    "Leave Allocation",
+                    filters={
+                        "employee": e[0],
+                        "leave_type": "Sick Leave",
+                        "to_date": ("<=", to_date),
+                        "docstatus": 1,
+                    },
+                    order_by="to_date desc",
+                    limit_page_length=1
+                )
+                la = frappe.get_doc("Leave Allocation",{'name':latest_document[0].name})
+                if la.new_leaves_allocated < 7:
+                    allocated_leave_balance = 0
+                    allocated_leave  = la.new_leaves_allocated + 1
+                    if allocated_leave > 7:
+                        allocated_leave_balance  = 7 - la.new_leaves_allocated
+                    if allocated_leave_balance > 0:
+                        allocated_leave_balance = allocated_leave_balance
+                    else:
+                        allocated_leave_balance = 1
+                    la.new_leaves_allocated += allocated_leave_balance
+                    la.total_leaves_allocated += allocated_leave_balance
+                    la.save(ignore_permissions=True)
+                    la.submit()   
+            # new document created when allocation does not exists
+            else:
+                la = frappe.new_doc("Leave Allocation")
+                la.employee = e[0]
+                la.leave_type = "Sick Leave"
+                la.new_leaves_allocated = 1
+                la.from_date = current_date
+                la.to_date = to_date
+                la.save(ignore_permissions=True)
+                la.submit()
+        
+@frappe.whitelist(allow_guest=True)
+def validate_kb(file_url):
+    file_size = frappe.db.get_value('File', {'file_url': file_url}, ['file_size'])
+    if file_size and file_size < 10240:
+        return 'Not Allow'
+    return 'Allow'
+
+@frappe.whitelist()
+def trigger_email_for_pf_activation(name, employee_name, user_id):
+    attachments = [frappe.attach_print("Employee", name, 
+        file_name='PF Account Activation', print_format="PF Account Activation")]
     
-    if not job:
-        sjt = frappe.new_doc("Scheduled Job Type")
-        sjt.update({
-            "method": 'kbl.custom.contract_renewal_alert_notify',  
-            "frequency": 'Cron',  
-            "cron_format": '* 09 * * *'  
+    frappe.sendmail(
+        sender='hr@kblservices.in',
+        recipients=[user_id],
+        # recipients=['jothi.m@groupteampro.com'],
+        subject="PF Account Activation",
+        message="""<p style ="font-family: Calibri, sans-serif;">Dear {},</p>
+            <p style ="font-family: Calibri, sans-serif;">With reference to your Provident Fund Account, kindly activate your PF account using the attached document and follow the steps mentioned.</p>
+            <br>
+            <br>
+            <br>
+            <p style ="font-family: Calibri, sans-serif;">For any further queries, please place a mail for call back.</p>
+            <br>
+            <br>
+            <br><p style ="font-family: Calibri, sans-serif;">Regards,<br>KBL Services Limited</p>""".format(employee_name),
+        now=True,
+        attachments=attachments
+    )
+    return "ok"
+
+
+# import re
+# @frappe.whitelist()
+# def update_events(doc, method):
+#     event = frappe.get_doc("Event", {
+#         'for_date': getdate(today()),
+#         'description': doc.leave_approver
+#     })
+#     if event and event.subject:
+#         match = re.search(r'Pending Leave Applications: (\d+)', event.subject)
+#         if match:
+#             current_count = int(match.group(1))
+#             new_count = max(current_count - 1, 0)  
+#             event.subject = f"Pending Leave Applications: {new_count}"
+#             event.save()
+
+# @frappe.whitelist()
+# def remove_events(doc, method):
+#     if doc.workflow_state=='Pending For Leave Approver':
+#         event = frappe.get_doc("Event", {
+#             'for_date': getdate(today()),
+#             'description': doc.leave_approver
+#         })
+#         if event and event.subject:
+#             match = re.search(r'Pending Leave Applications: (\d+)', event.subject)
+#             if match:
+#                 current_count = int(match.group(1))
+#                 new_count = max(current_count - 1, 0)  
+#                 event.subject = f"Pending Leave Applications: {new_count}"
+#                 event.save()
+
+@frappe.whitelist()
+def create_events():
+    # Before creating delete the old documents
+    all_events=frappe.db.get_all("Event",{'event_category':'Event'},['name'])
+    for a in all_events:
+        old_event=frappe.get_doc('Event',a.name)
+        old_event.delete()
+    # For leave application
+    leave_applications = frappe.db.get_all("Leave Application",{"workflow_state": "Pending For Leave Approver"},["name", "leave_approver"])
+    approver_data = {}
+    for app in leave_applications:
+        approver = app.leave_approver
+        if approver:
+            if approver not in approver_data:
+                approver_data[approver] = []
+            approver_data[approver].append(app.name)
+    for approver, doc_names in approver_data.items():
+            event = frappe.get_doc({
+                "doctype": "Event",
+                "subject": f"Pending Leave Applications: {len(doc_names)}",
+                'description':approver,
+                "event_type": "Private",
+                "owner": approver,
+                "all_day":1,
+                "send_reminder":0,
+            })
+            event.insert(ignore_permissions=True)
+    # For job Applicant
+    job_applicant = frappe.db.get_all("Job Applicant", {"workflow_state": "Review"}, ["name"])
+    if job_applicant:
+        hr_users = frappe.get_all("Has Role",{"role": "HR Manager","parenttype": "User"},["parent as name"],distinct=True)
+        for user in hr_users:
+            if frappe.db.exists("User",{'name':user.name,'enabled':1}):
+                event = frappe.get_doc({
+                    "doctype": "Event",
+                    "subject": f"Job Applications in Review: {len(job_applicant)}",
+                    "description": user.name,
+                    "event_type": "Private",
+                    "owner": user.name,
+                    "all_day":1,
+                    "send_reminder":0,
+                })
+                event.insert(ignore_permissions=True)
+    ceo_approval = frappe.db.get_all("Job Applicant", {"workflow_state":"Approved by HR"}, ["name"])
+    if ceo_approval:
+        event = frappe.get_doc({
+            "doctype": "Event",
+            "subject": f"Job Applications Pending for CEO: {len(ceo_approval)}",
+            "description": "chandramoulibharadwaj@test.in",
+            "event_type": "Private",
+            "owner": "chandramoulibharadwaj@test.in",
+            "all_day":1,
+            "send_reminder":0,
         })
-        sjt.save(ignore_permissions=True)
+        event.insert(ignore_permissions=True)
+    # For job offer
+    job_offer = frappe.db.get_all("Job Offer", 
+        {"workflow_state": ('in',('Pending for HR','Draft'))}, 
+        ["name"]
+    )
+    if job_offer:
+        hr_users = frappe.get_all("Has Role",{"role": "HR Manager","parenttype": "User"},["parent as name"],distinct=True)
+        for user in hr_users:
+            if frappe.db.exists("User",{'name':user.name,'enabled':1}):
+                event = frappe.get_doc({
+                    "doctype": "Event",
+                    "subject": f"Job Offers Pending for HR and in Draft: {len(job_offer)}",
+                    "description": user.name,
+                    "event_type": "Private",
+                    "owner": user.name,
+                    "all_day":1,
+                    "send_reminder":0,
+                })
+                event.insert(ignore_permissions=True)
+    ceo_pending = frappe.db.get_all("Job Offer", {"workflow_state": "Pending for CEO"}, ["name"])
+    if ceo_pending:
+        event = frappe.get_doc({
+            "doctype": "Event",
+            "subject": f"Job Offers Pending for CEO: {len(ceo_pending)}",
+            "description": "chandramoulibharadwaj@test.in",
+            "event_type": "Private",
+            "owner": "chandramoulibharadwaj@test.in",
+            "all_day":1,
+            "send_reminder":0,
+        })
+        event.insert(ignore_permissions=True)
+    # For warning letter and PIP
+    documents_list=['Warning Letter','Performance Improvement Plan']
+    for do in documents_list:
+        docnames = frappe.db.get_all(do, {"workflow_state": ('in',('Pending for HR','Draft'))},["name"])
+        if docnames:
+            hr_users = frappe.get_all("Has Role", 
+                filters={"role": "HR Manager","parenttype": "User"}, 
+                fields=["parent as name"],  
+                distinct=True
+            )
+            for user in hr_users:
+                if do=='Performance Improvement Plan':
+                    dname='PIP'
+                else:
+                    dname=do
+                if frappe.db.exists("User",{'name':user.name,'enabled':1}):
+                    event = frappe.get_doc({
+                        "doctype": "Event",
+                        "subject": f"{dname} Pending for HR and in Draft: {len(docnames)}",
+                        "description": user.name,
+                        "event_type": "Private",
+                        "owner": user.name,
+                        "all_day":1,
+                        "send_reminder":0,
+                    })
+                    event.insert(ignore_permissions=True)
+        ceo_pending = frappe.db.get_all(do, {"workflow_state": "Pending for CEO"}, ["name"])
+        if ceo_pending:
+            if do=='Performance Improvement Plan':
+                    dname='PIP'
+            else:
+                dname=do
+            event = frappe.get_doc({
+                "doctype": "Event",
+                "subject": f"{dname} Pending for CEO: {len(ceo_pending)}",
+                "description": "chandramoulibharadwaj@test.in",
+                "event_type": "Private",
+                "owner": "chandramoulibharadwaj@test.in",
+                "all_day":1,
+                "send_reminder":0,
+            })
+            event.insert(ignore_permissions=True)
+    # For Transfer, Resignation and No due
+    docs=['Transfer Letter','No Due','Resignation Form']
+    for d in docs:
+        workflow=['Pending for HOD','Pending for HR']
+        for w in workflow:
+            docnames = frappe.db.get_all(d, 
+                {"workflow_state": w}, 
+                ["name"]
+            )
+            if docnames:
+                if w=='Pending for HOD':
+                    role='HOD'
+                else:
+                    role='HR Manager'
+                hr_users = frappe.get_all("Has Role", 
+                    filters={"role": role,"parenttype": "User"}, 
+                    fields=["parent as name"],  
+                    distinct=True
+                )
+                for user in hr_users:
+                    if frappe.db.exists("User",{'name':user.name,'enabled':1}):
+                        event = frappe.get_doc({
+                            "doctype": "Event",
+                            "subject": f"{d} {w}: {len(docnames)}",
+                            "description": user.name,
+                            "event_type": "Private",
+                            "owner": user.name,
+                            "all_day":1,
+                            "send_reminder":0,
+                        })
+                        event.insert(ignore_permissions=True)
+    balance=['Transfer Letter','No Due','Resignation Form']
+    for bal in balance:
+        ceo = frappe.db.get_all(bal, {"workflow_state": "Pending for CEO"}, ["name"])
+        if ceo:
+            event = frappe.get_doc({
+                "doctype": "Event",
+                "subject": f"{bal} Pending for CEO: {len(ceo)}",
+                "description": "chandramoulibharadwaj@test.in",
+                "event_type": "Private",
+                "owner": "chandramoulibharadwaj@test.in",
+                "all_day":1,
+                "send_reminder":0,
+            })
+            event.insert(ignore_permissions=True)
+
+@frappe.whitelist()
+def create_hooks_event():
+	job = frappe.db.exists('Scheduled Job Type', 'create_events')
+	if not job:
+		sjt = frappe.new_doc("Scheduled Job Type")
+		sjt.update({
+			"method": 'kbl.custom.create_events',
+			"frequency": 'Cron',
+			"cron_format": '*/5 * * * *'
+		})
+		sjt.save(ignore_permissions=True)
+@frappe.whitelist()
+def get_user_roles(user=None):
+    if not user:
+        user = frappe.session.user
+
+    roles = frappe.get_all("Has Role",
+        filters={"parent": user},
+        fields=["role"]
+    )
+    return [r.role for r in roles]
+
+@frappe.whitelist()
+def create_salary_structure_assignment(doc, method):
+   if doc.name and doc.salary_structure:
+       if frappe.db.exists("Salary Structure",{'name':doc.salary_structure,'is_active':'Yes','docstatus':1}):
+        #    structure = frappe.db.get_value("Salary Structure",{'name':doc.designation},'name')
+           assignment = frappe.new_doc("Salary Structure Assignment")
+           assignment.employee =  doc.name
+           assignment.employee_name = doc.employee_name
+           assignment.department = doc.department
+           assignment.desigantion = doc.designation
+           assignment.company = doc.company
+           assignment.salary_structure = doc.salary_structure
+           assignment.from_date = doc.date_of_joining
+           assignment.base = doc.basic
+           assignment.save(ignore_permissions=True)
+           assignment.submit()
+
+# @frappe.whitelist()
+# def validate_temp_code(doc, method=None):
+#     if doc.temp_code:
+#         main_employees = frappe.get_all("Employee",
+#                                         filters={"position_code": doc.position_code, "temp_code": ""},
+#                                         pluck="name")
+#         if main_employees:
+#             resigned = frappe.get_all("Resignation Form",
+#                                       filters={"employee": ["in", main_employees]},
+#                                       pluck="name")
+#             if not resigned:
+#                 frappe.throw("Temp Code can only be assigned if at least one main employee in this Position Code has applied resignation.")
+
+@frappe.whitelist()
+def employee_validate(doc, method):
+    # 1. Cannot select both position_code and temp_code
+    if doc.position_code and doc.temp_code:
+        frappe.throw("You can select either Position Code or Temp Code, not both.")
+
+    # 2. Temp Code checks
+    if doc.temp_code:
+        temp = frappe.get_doc("Temp Code", doc.temp_code)
+        position_code = temp.position_code
+
+        employees = frappe.get_all("Employee",
+            filters={"position_code": position_code},
+            fields=["name", "employee_name"]
+        )
+
+        invalid_employees = []
+        for emp in employees:
+            res_forms = frappe.get_all("Resignation Form",
+                filters={"employee": emp.name, "docstatus": ["!=", 2]},
+                fields=["name"]
+            )
+            if not res_forms:
+                invalid_employees.append(emp.employee_name)
+        if invalid_employees:
+            frappe.throw(
+                f"Cannot assign this Temp Code. Employee(s) {', '.join(invalid_employees)} in Position Code {position_code} do not have a Resignation Form."
+            )
+
+        other_emp = frappe.get_all("Employee",
+            filters={"temp_code": doc.temp_code, "status": "Active", "name": ["!=", doc.name]},
+            fields=["name"]
+        )
+        if other_emp:
+            frappe.throw(f"Temp Code '{doc.temp_code}' is already assigned to another active employee.")
+
+    # 3. Position Code check
+    if doc.position_code:
+        other_emp = frappe.get_all("Employee",
+            filters={"position_code": doc.position_code, "status": "Active", "name": ["!=", doc.name]},
+            fields=["name"]
+        )
+        if other_emp:
+            frappe.throw(f"Position Code '{doc.position_code}' is already assigned to another active employee.")
+
+    # 4. Sub Code check
+    if doc.sub_code:
+        other_emp = frappe.get_all("Employee",
+            filters={"sub_code": doc.sub_code, "status": "Active", "name": ["!=", doc.name]},
+            fields=["name"]
+        )
+        if other_emp:
+            frappe.throw(f"Sub Code '{doc.sub_code}' is already assigned to another active employee.")

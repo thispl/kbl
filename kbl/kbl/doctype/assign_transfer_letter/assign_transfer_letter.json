@@ -1,0 +1,31 @@
+{
+ "actions": [],
+ "creation": "2025-04-09 19:56:14.688785",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "transfer_letter"
+ ],
+ "fields": [
+  {
+   "fieldname": "transfer_letter",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Transfer Letter",
+   "options": "Transfer Letter"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-04-09 19:56:14.688785",
+ "modified_by": "Administrator",
+ "module": "KBL",
+ "name": "Assign Transfer Letter",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

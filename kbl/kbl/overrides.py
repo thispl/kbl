@@ -25,17 +25,7 @@ from erpnext.hr.doctype.job_applicant.job_applicant import JobApplicant
 
 class JobApplicant(JobApplicant):
 	def autoname(self):
-		# keys = filter(None, (self.applicant_name, self.email_id, self.job_title))
-		# if not keys:
-		#     frappe.throw(_("Name or Email is mandatory"), frappe.NameError)
-		# self.name = " - ".join(keys)
 		print("Welcome")
 
 	def check_email_id_is_unique(self):
-		# if self.email_id:
-		#     names = frappe.db.sql_list("""select name from `tabJob Applicant`
-		#         where email_id=%s and name!=%s and job_title=%s""", (self.email_id, self.name, self.job_title))
-
-		#     if names:
-		#         frappe.throw(_("Email Address must be unique, already exists for {0}").format(comma_and(names)), frappe.DuplicateEntryError)
 		print("Welcome")

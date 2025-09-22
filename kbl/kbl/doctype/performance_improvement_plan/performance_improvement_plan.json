@@ -19,18 +19,36 @@
   "cc2",
   "cc3",
   "section_break_8",
+  "target_based",
+  "column_break_14",
+  "target_amount",
+  "column_break_16",
+  "target_from_date",
+  "column_break_18",
+  "target_to_date",
+  "section_break_16",
   "last_date_to_achieve_target",
   "month",
   "column_break_10",
   "minimum_score",
   "column_break_13",
-  "achieved_points"
+  "achieved_points",
+  "relieving_from_the_services_of_the_company",
+  "section_break_20",
+  "pip_letter_date",
+  "column_break_22",
+  "last_working_day",
+  "column_break_24",
+  "application_date",
+  "email_send",
+  "amended_from"
  ],
  "fields": [
   {
    "fieldname": "employee",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Employee",
    "options": "Employee",
    "reqd": 1
@@ -85,10 +103,11 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.target_based==0",
    "fieldname": "achieved_points",
    "fieldtype": "Data",
    "label": "Achieved Points",
-   "reqd": 1
+   "mandatory_depends_on": "eval:doc.target_based==0"
   },
   {
    "fetch_from": "employee.branch",
@@ -109,17 +128,19 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.target_based==0",
    "fieldname": "minimum_score",
    "fieldtype": "Select",
    "label": "Minimum Score",
-   "options": "\n50\n75",
-   "reqd": 1
+   "mandatory_depends_on": "eval:doc.target_based==0",
+   "options": "\n50\n75\n100"
   },
   {
+   "depends_on": "eval:doc.target_based==0",
    "fieldname": "last_date_to_achieve_target",
    "fieldtype": "Date",
    "label": "Last Date to Achieve Target",
-   "reqd": 1
+   "mandatory_depends_on": "eval:doc.target_based==0"
   },
   {
    "fieldname": "cc1",
@@ -135,11 +156,110 @@
    "fieldname": "cc3",
    "fieldtype": "Data",
    "label": "CC3"
+  },
+  {
+   "default": "0",
+   "fieldname": "relieving_from_the_services_of_the_company",
+   "fieldtype": "Check",
+   "label": "Relieving from the services of the company"
+  },
+  {
+   "depends_on": "eval:doc.relieving_from_the_services_of_the_company",
+   "fieldname": "pip_letter_date",
+   "fieldtype": "Date",
+   "label": "PIP Letter Date"
+  },
+  {
+   "depends_on": "eval:doc.relieving_from_the_services_of_the_company",
+   "fieldname": "last_working_day",
+   "fieldtype": "Date",
+   "label": "Last Working Day"
+  },
+  {
+   "depends_on": "eval:doc.relieving_from_the_services_of_the_company",
+   "fetch_from": "employee.scheduled_confirmation_date",
+   "fieldname": "application_date",
+   "fieldtype": "Date",
+   "label": "Appointment Letter Date"
+  },
+  {
+   "fieldname": "section_break_20",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_22",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_24",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "email_send",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Email Send"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Performance Improvement Plan",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "target_based",
+   "fieldtype": "Check",
+   "label": "Target Based"
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.target_based==1",
+   "fieldname": "target_amount",
+   "fieldtype": "Data",
+   "label": "Target Amount",
+   "mandatory_depends_on": "eval:doc.target_based==1"
+  },
+  {
+   "depends_on": "eval:doc.target_based==0",
+   "fieldname": "section_break_16",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_16",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.target_based==1",
+   "fieldname": "target_from_date",
+   "fieldtype": "Date",
+   "label": "Target From Date",
+   "mandatory_depends_on": "eval:doc.target_based==1"
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.target_based==1",
+   "fieldname": "target_to_date",
+   "fieldtype": "Date",
+   "label": "Target To Date",
+   "mandatory_depends_on": "eval:doc.target_based==1"
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2024-09-11 14:25:04.640003",
+ "modified": "2025-05-21 15:03:15.831727",
  "modified_by": "Administrator",
  "module": "KBL",
  "name": "Performance Improvement Plan",

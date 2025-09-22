@@ -18,14 +18,17 @@
   "designation",
   "father_name",
   "pincode",
+  "references_number",
   "address",
   "section_break_12",
   "report_to",
   "department_head",
-  "column_break_15",
   "ksl_head",
+  "column_break_15",
+  "ksl_head_name",
   "mail_content_section",
   "mail_content",
+  "email_sent",
   "check",
   "amended_from"
  ],
@@ -122,11 +125,12 @@
    "fetch_from": "employee.reports_to",
    "fieldname": "report_to",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Report To",
    "options": "Employee"
   },
   {
-   "fetch_from": "report_to.user_id",
+   "fetch_from": "report_to.employee_name",
    "fieldname": "department_head",
    "fieldtype": "Data",
    "label": "Department Head"
@@ -136,10 +140,12 @@
    "fieldtype": "Column Break"
   },
   {
+   "fetch_from": "employee.ksl_head",
    "fieldname": "ksl_head",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "KSL Head",
-   "options": "User"
+   "options": "Employee"
   },
   {
    "default": "0",
@@ -169,12 +175,32 @@
    "options": "Warning Letter",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "description": "Please provide each reference number one by one.",
+   "fieldname": "references_number",
+   "fieldtype": "Small Text",
+   "label": "Reference Number"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "email_sent",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Email sent"
+  },
+  {
+   "fetch_from": "ksl_head.employee_name",
+   "fieldname": "ksl_head_name",
+   "fieldtype": "Data",
+   "label": "KSL Head"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-16 14:16:22.012945",
+ "modified": "2025-07-11 13:04:24.504388",
  "modified_by": "Administrator",
  "module": "KBL",
  "name": "Warning Letter",

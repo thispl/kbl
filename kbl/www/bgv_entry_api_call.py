@@ -4,7 +4,7 @@ import requests,json
 from datetime import date
 from datetime import time,datetime
 import frappe
-
+from urllib.parse import urlencode
 @frappe.whitelist()
 def bgv_api(doc_id,jname):
 	mydb = mysql.connector.connect(
@@ -18,13 +18,14 @@ def bgv_api(doc_id,jname):
 	query = "SELECT * FROM `tabJob Applicant` where email_id = %s"
 	mycursor.execute(query, (doc_id,))  
 	attlog = mycursor.fetchall()
-	frappe.errprint(attlog)
 	if attlog:
 		for a in attlog:
-			url = "https://erp.teamproit.com//api/method/teampro.www.kbl_bg_entry.new_kbl_bg?email=%s&phone=%s&gender=%s&address=%s&dob=%s&father=%s&name=%s&regno=%s&degree=%s&special=%s&cname=%s&uname=%s&courseperiod=%s&yearofpass=%s&degcert=%s&experience=%s&employer=%s&addandcont=%s&empcode=%s&emptype=%s&empperiod=%s&empdesig=%s&ctcdrawn=%s&appointment=%s&reason=%s&ref1=%s&cont1=%s&des1=%s&ref2=%s&cont2=%s&des2=%s&address1=%s&city=%s&state=%s&aadhar=%s&resume=%s" % (a['email_id'],a['phone_number'],a['gender'],a['address_3'],a['date_of_birth'],a['father_husband_name'],a['applicant_name'],a['register_number'],a['degree'],a['specialization'],a['college_name'],a['university_name'],a['course_period'],a['year_of_passed'],a['puc_'],a['work_experience'],a['employer_name'],a['address_and_contact'],a['employee_code'],a['employment_type'],a['period_of_employment'],a['previous_designation'],a['ctc'],a['appointment_letter'],a['reason_for_leaving'],a['reference_name_1'],a['contact_of_ref1'],a['designation_of_ref1'],a['reference_name_2'],a['contact_of_ref2'],a['designation_of_ref2'],a['address_'],a['city'],a['state_and_country'],a['aadhar_id'],a['resume_attachment'])
-			frappe.errprint("created")
-			headers = { 'Content-Type': 'application/json','Authorization': 'token daa4a43f429c844:322158936fa8302'}
+			params = {'email': str(a['email_id']),'phone': str(a['phone_number']),'gender': str(a['gender']),'address': str(a['address_3']),'dob': str(a['date_of_birth']),'father': str(a['father_husband_name']),'name': str(a['applicant_name']),'regno': str(a['register_number']),'degree': str(a['degree']),'special': str(a['specialization']),'cname': str(a['college_name']),'uname': str(a['university_name']),'courseperiod': str(a['course_period']),'yearofpass': str(a['year_of_passed']),'degcert': str(a['puc_']),'degcert': str(a['graduation_']),'experience': str(a['work_experience']),'employer': str(a['employer_name']),'addandcont': str(a['address_and_contact']),'empcode': str(a['employee_code']),'emptype': str(a['employment_type']),'empperiod': str(a['period_of_employment']),'empdesig': str(a['previous_designation']),'ctcdrawn': str(a['ctc']),'appointment': str(a['appointment_letter']),'reason': str(a['reason_for_leaving']),'ref1': str(a['reference_name_1']),'cont1': str(a['contact_of_ref1']),'des1': str(a['designation_of_ref1']),'ref2': str(a['reference_name_2']),'cont2': str(a['contact_of_ref2']),'des2': str(a['designation_of_ref2']),'address1': str(a['address_']),'city': str(a['city']),'state': str(a['state_and_country']),'aadhar': str(a['aadhar_id']),'resume': str(a['resume_attachment'])}
+			encoded_params=urlencode(params)
+			url=f"https://erp.teamproit.com/api/method/teampro.www.kbl_bg_entry.new_kbl_bg?{encoded_params}"
+			headers = { 'Content-Type': 'application/json','Authorization': 'token daa4a43f429c844:3b0d3fbc3c5e4ce'}
 			response = requests.request('GET',url,headers=headers,verify=False)
+			frappe.errprint(response.text)
 			res = json.loads(response.text)
 	bg_entry_kbl(jname)
 	return "Ok"
@@ -49,7 +50,7 @@ def bg_entry_kbl(name):
 	bg.specialization=doc.specialization
 	bg.course_period=doc.course_period
 	bg.year_of_passed=doc.year_of_passed
-	bg.education_document_required=doc.puc_
+	bg.education_document_required=doc.graduation_
 	bg.experience=doc.work_experience
 	bg.employment_check=doc.employer_name
 	bg.address_and_contact_details=doc.address_and_contact

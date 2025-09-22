@@ -43,11 +43,14 @@ def get_data(emp=None, from_date=None, to_date=None):
             data += """<td style='border: 1px solid black;'>
                 <table><tr>
                 <td><b style='color:red'>%s</b></td>
-                <td><form action='/app/leave-application/new-leave-application-1'>
-                    <input type='submit' value='Leave' />
-                </form></td>
+                <td>
+				<form action='/app/leave-application/new-leave-application-1'>
+					<input type='hidden' name='employee' value='%s'>
+					<input type='submit' value='Leave' />
+				</form>
+				</td>
                 <td><button onclick="createAttendance('%s', '%s')">Present</button></td></tr></table>
-                </td></tr>""" % (status, emp, date)
+                </td></tr>""" % (status,emp, emp, date)
         else:
             # Add HTML for other statuses
             data += "<td style='border: 1px solid black;'><b style='color:green'>%s</b></td></tr>" % (status)
@@ -59,7 +62,7 @@ def get_data(emp=None, from_date=None, to_date=None):
 def get_attendance_data(employee, attendance_date):
     status = 'Absent'
     working_hours = in_time = out_time = 0
-    att = frappe.get_value('Attendance', {'employee': employee, 'attendance_date': attendance_date}, ['status', 'working_hours', 'in_time', 'out_time'])
+    att = frappe.get_value('Attendance', {'employee': employee, 'attendance_date': attendance_date, 'workflow_state':['not in',("Rejected","Cancelled")]}, ['status', 'working_hours', 'in_time', 'out_time'])
     if att:  
         status = att[0]
         working_hours = att[1] or 0
@@ -97,34 +100,38 @@ def create_attendance_record(employee, attendance_date):
 		shift_type = frappe.db.get_value("Employee", {'name': emp_id}, ['shift_type'])
 		etime = frappe.db.get_value("Shift Type", {"name": shift_type}, ['checkin_end_time'])
 		ltime_str = frappe.db.get_value("Shift Type", {"name": shift_type}, ['checkin_late'])
+		# taking shift start time from shift
 		if ltime_str:
 			if isinstance(ltime_str, timedelta):
-				frappe.errprint("if1")
 				ltime_time = (datetime.min + ltime_str).time()
 			else:
-				frappe.errprint("else1")
 				ltime_time = datetime.strptime(ltime_str, '%H:%M:%S').time()
+		# taking late entry start time from shift
 		if etime:
 			if isinstance(etime, timedelta):
-				frappe.errprint("if2")
 				etime_time = (datetime.min + etime).time()
 			else:
-				frappe.errprint("else2")
 				etime_time = datetime.strptime(etime, '%H:%M:%S').time()
 		attendance_date_obj = datetime.strptime(attendance_date, '%Y-%m-%d')
 		formatted_date = attendance_date_obj.strftime('%d-%m-%Y')
 		current_date = datetime.today().date()
 		current_time = datetime.now().time()
 		restriction=frappe.db.get_value("Employee", {'user_id': frappe.session.user}, ['no_restrictions'])
+		# the below method is not applicable for employees id, when  no restriction is checked
 		if restriction == 0:
+			# the below conditions are applicable when employee have shift type in employee
 			if shift_type:
-				if attendance_date_obj.date() == current_date and current_time > ltime_time:
-					return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance cannot be marked one and half hour after the shift start timing.</p>'
-				elif attendance_date_obj.date() < current_date:
+				frappe.errprint("Shift")
+				# attendance not allowed to mark one and half hour after shift start time
+				# if attendance_date_obj.date() == current_date and current_time > ltime_time:
+					# return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance cannot be marked one and half hour after the shift start timing.</p>'
+				# previous days are not allowed to mark
+				if attendance_date_obj.date() < current_date:
 					return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance cannot be marked for past dates</p>'
+				# attendance noted as late, when time is one hour after shift start time
 				elif attendance_date_obj.date() == current_date and etime_time <= current_time <= ltime_time:
 					Late = 1
-					if not frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date}):
+					if not frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date,'workflow_state':['!=',"Rejected"],'docstauts':['!=',2]}):
 						attendance = frappe.new_doc('Attendance')
 						attendance.employee = employee
 						attendance.attendance_date = attendance_date
@@ -137,26 +144,28 @@ def create_attendance_record(employee, attendance_date):
 			else:
 				if emp.designation != 'Data Entry Operator':
 					if attendance_date_obj.date() == datetime.today().date():
-						if time(10, 30) <= datetime.now().time() <= time(11, 59):
+						# attendance after 10.30 will be noted as late
+						if time(14, 00) <= datetime.now().time() <= time(14, 30):
 							Late = 1
-							if not frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date}):
+							if not frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date,'workflow_state':['!=',"Rejected"],'docstauts':['!=',2]}):
 								attendance = frappe.new_doc('Attendance')
 								attendance.employee = employee
 								attendance.attendance_date = attendance_date
-								attendance.late_entry = Late
+								# attendance.late_entry = Late
 								attendance.status = 'Present'
 								attendance.docstatus = 0						
 								attendance.insert()
 								attendance.save()
-								return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance marked between 10.30AM and 11:59AM will be marked as Late.</p>'		
-						elif datetime.now().time() > time(11, 59):
-							return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance cannot be marked after 11:59AM.</p>'
+								# return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance marked between 10.30AM and 11:59AM will be marked as Late.</p>'		
+						# employees without shift are not allowed to mark after 12 pm
+						# elif datetime.now().time() > time(14, 30):
+						# 	return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance cannot be marked after 11:59AM.</p>'
 					elif attendance_date_obj.date() < datetime.today().date():
 						return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance cannot be marked for past dates</p>'
-		if frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date,'docstatus':('!=',2)}):
+		if frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date,'docstatus':('!=',2),'workflow_state':['!=',"Rejected"]}):
 			return '<p style="color: red; font-weight: bold; letter-spacing: 1px;">Attendance Already Present</p>'
 		else:
-			if not frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date,'docstatus':('!=',2)}):
+			if not frappe.db.exists("Attendance",{'employee': employee,'attendance_date': attendance_date,'docstatus':('!=',2),'workflow_state':['!=',"Rejected"]}):
 				attendance = frappe.new_doc('Attendance')
 				attendance.employee = employee
 				attendance.attendance_date = attendance_date

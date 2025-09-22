@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "allow_copy": 1,
+ "creation": "2025-09-16 14:49:19.750891",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "la_approval",
+  "section_break_3",
+  "att_approval"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "la_approval",
+   "fieldtype": "Table",
+   "label": "Leave Application Approval",
+   "options": "Leave Approval"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "att_approval",
+   "fieldtype": "Table",
+   "label": "Attendance",
+   "options": "Attendance Approval"
+  }
+ ],
+ "hide_toolbar": 1,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-09-16 17:20:42.321428",
+ "modified_by": "Administrator",
+ "module": "KBL",
+ "name": "Approval",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

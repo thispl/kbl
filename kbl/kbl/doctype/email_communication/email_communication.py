@@ -8,6 +8,7 @@ class EmailCommunication(Document):
 	pass
 @frappe.whitelist()
 def email_communication(designation,template,content,region):
+    # send mail to the employees in the designation choosed
     names = []
     try:
         data = json.loads(designation)
@@ -26,7 +27,7 @@ def email_communication(designation,template,content,region):
     
     frappe.sendmail(
         recipients=emailid,
-        cc=['evasengupta@kblservices.in','hrops@kblservices.in '],
+        cc=['hrops@kblservices.in '],
         subject=template,
         message="""
            <b> Dear Sir/Mam,<b><b>{}
@@ -41,6 +42,7 @@ def email_communication(designation,template,content,region):
 import json
 @frappe.whitelist()
 def region_employee(region,template,content):
+    #send mail to the employees in the region choosed
     names = []
     try:
         data = json.loads(region)

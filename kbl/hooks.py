@@ -93,9 +93,10 @@ override_doctype_class = {
 
 doc_events = {
 	"Employee": {
-		"after_insert": "kbl.custom.create_employee_onboarding",
+		"after_insert": ["kbl.custom.create_employee_onboarding","kbl.custom.create_salary_structure_assignment"],
 		"on_update": "kbl.custom.update_user",
 		# "validate": "kbl.custom.inactive_employee",
+        "validate":"kbl.custom.employee_validate",
 	},
 	"Job Applicant":{
 		"after_insert": "kbl.custom.applicant_creation",
@@ -108,7 +109,7 @@ doc_events = {
 	# },
 	"Attendance":{
 		"after_insert":["kbl.custom.crm_att"],
-        "validate":["kbl.custom.validate_block_att"]
+        # "validate":["kbl.custom.validate_block_att"]
 	},
 
     "Salary Structure Assignment":{
@@ -130,6 +131,8 @@ doc_events = {
 	},
     "Leave Application":{
 		"validate": ["kbl.custom.compoff_restriction","kbl.custom.leave_restriction_lwp_after","kbl.custom.leave_restriction_lwp_before"],
+        # "on_submit":"kbl.custom.update_events",
+        # "on_trash":"kbl.custom.remove_events",
 	},
     
 
@@ -165,7 +168,15 @@ scheduler_events = {
 	"monthly": [
 		# "kbl.tasks.monthly"
         "kbl.custom.create_privilege_leave"
-    ]
+    ],
+    "cron": {
+        "00 09 * * *": [
+            "kbl.custom.contract_end_mail"
+        ],
+        "* 09 * * *": [
+            "kbl.custom.contract_renewal_alert_notify"
+        ],
+	}
 }
 
 
