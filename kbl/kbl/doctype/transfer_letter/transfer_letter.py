@@ -26,4 +26,4 @@ class TransferLetter(Document):
                         # <p>We are pleased to let you know that your contract has been renewed. Please find the attached Transfer letter for information and records. Kindly send us the signed renewal letter as a token of your acceptance and share it with us at hrops@kblservices.in.</p><br>
 
     
-    pass
+    # pass

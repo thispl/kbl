@@ -11,7 +11,8 @@ class ResignationForm(Document):
 	def on_submit(self):
 		# self.relieving_form_approval()
 		# inside the on_submit method
-		relieving_letter_mail(self.name, self.user_id, self.branch_mail, self.employee_name)
+		if self.eligible_for_relieving_support == 1:
+			relieving_letter_mail(self.name, self.user_id, self.branch_mail, self.employee_name)		
 		self.update_status_left()
 	
 	def update_status_left(self):
@@ -64,39 +65,39 @@ class ResignationForm(Document):
 
 # method update the relieving date and other details, when resignation form is approved
 @frappe.whitelist()
-def update_relieving_date(date,employee,posting_date):
+def update_relieving_date(date,employee,resignation_letter_date):
     frappe.db.set_value("Employee",employee,"relieving_date",date)
     frappe.db.set_value("Employee",employee,"exit_type","Resigned")
-    frappe.db.set_value("Employee",employee,"resignation_letter_date",posting_date)
+    frappe.db.set_value("Employee",employee,"resignation_letter_date",resignation_letter_date)
 
 # @frappe.whitelist()
 # def relieving_form_approval(name,employee_name,user_id,branch_mail):
 # 		# mail alert is sent after resignation form got approved along with resignation letter
-# 	# frappe.sendmail(
+# 	frappe.sendmail(
 		
-# 	# 			recipients=user_id,
-# 	# 			cc='',  
-# 	# 			subject='Approval of Resignation and Exit Checklist ',
-# 	# 			message="""
-# 	# 				1234@Kbl
-# 	# 				<p style="font-family:Calibri, sans-serif;"><b>Dear {},</b><br><br>
-# 	# 				Find the attached resignation letter for your reference <br><br>
-# 	# 				We would like to inform you that your resignation has been accepted. <br><br>
-# 	# 				As part of the exit process, please ensure that the following items are completed: <br><br>
-# 	# 				<b>Office Note:</b> A formal office note has been prepared documenting your resignation. <br><br>
-# 	# 				<b>No Objection Certificate (NOC):</b> The NOC has been prepared, indicating no objection to your departure from the company.<br><br> 
-# 	# 				<b>Exit Interview Checklist:</b> The exit interview need to be completed to gather feedback and insights from your experience with us. <br><br> 
-# 	# 				We wish you the best of luck in your future endeavours. <br>
-# 	# 				
-# 	# 				Thanks & Regards,<br>
-# 	# 				HR Department,<br>
-# 	# 				KBL Services Ltd, Bengaluru<br>
-# 	# 				*This email has been automatically generated. Please do not reply*</p>
-# 	# 			""".format(employee_name),
-# 	# 	attachments=[frappe.attach_print("Resignation Form", name,file_name="Resignation Letter", print_format="Resignation")]
-# 	# 		)
+# 				recipients=user_id,
+# 				cc='',  
+# 				subject='Approval of Resignation and Exit Checklist ',
+# 				message="""
+# 					1234@Kbl
+# 					<p style="font-family:Calibri, sans-serif;"><b>Dear {},</b><br><br>
+# 					Find the attached resignation letter for your reference <br><br>
+# 					We would like to inform you that your resignation has been accepted. <br><br>
+# 					As part of the exit process, please ensure that the following items are completed: <br><br>
+# 					<b>Office Note:</b> A formal office note has been prepared documenting your resignation. <br><br>
+# 					<b>No Objection Certificate (NOC):</b> The NOC has been prepared, indicating no objection to your departure from the company.<br><br> 
+# 					<b>Exit Interview Checklist:</b> The exit interview need to be completed to gather feedback and insights from your experience with us. <br><br> 
+# 					We wish you the best of luck in your future endeavours. <br>
+					
+# 					Thanks & Regards,<br>
+# 					HR Department,<br>
+# 					KBL Services Ltd, Bengaluru<br>
+# 					*This email has been automatically generated. Please do not reply*</p>
+# 				""".format(employee_name),
+# 		attachments=[frappe.attach_print("Resignation Form", name,file_name="Resignation Letter", print_format="Resignation")]
+# 			)
 	
-# 	# relieving_letter_mail(name, user_id, branch_mail, employee_name)
+# relieving_letter_mail(name, user_id, branch_mail, employee_name)
 
 @frappe.whitelist()
 def relieving_letter_mail(name,user_id,branch_mail,employee_name):

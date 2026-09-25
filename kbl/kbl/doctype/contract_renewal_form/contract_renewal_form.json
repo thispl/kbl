@@ -22,16 +22,22 @@
   "hod_name",
   "section_break_13",
   "line_manager_1",
+  "line_manager_1_name",
   "line_manager_2",
+  "line_manager_2_name",
   "head_hr",
   "column_break_17",
   "contract_from_date",
   "contract_to_date",
+  "hr_employee_id_who_is_initiating_renewal",
   "hr_who_is_initiating_renewal",
   "section_break_15",
   "lm1_employee_id",
   "lm1_employee_name",
   "column_break_18",
+  "cc1",
+  "cc2",
+  "cc3",
   "review_to_be_given_by_lm1",
   "section_break_20",
   "lm2_employee_id",
@@ -111,14 +117,18 @@
   {
    "fetch_from": "employee_id.line_manager_1",
    "fieldname": "line_manager_1",
-   "fieldtype": "Data",
-   "label": "Line Manager 1"
+   "fieldtype": "Link",
+   "label": "Line Manager 1",
+   "options": "Employee",
+   "read_only": 1
   },
   {
    "fetch_from": "employee_id.line_manager_2",
    "fieldname": "line_manager_2",
-   "fieldtype": "Data",
-   "label": "Line Manager 2"
+   "fieldtype": "Link",
+   "label": "Line Manager 2",
+   "options": "Employee",
+   "read_only": 1
   },
   {
    "fetch_from": "employee_id.contract_from_date",
@@ -133,9 +143,12 @@
    "label": "Contract To Date"
   },
   {
+   "fetch_from": "hr_employee_id_who_is_initiating_renewal.employee_name",
+   "fetch_if_empty": 1,
    "fieldname": "hr_who_is_initiating_renewal",
    "fieldtype": "Data",
-   "label": "HR who is initiating renewal"
+   "label": "HR who is initiating renewal",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_15",
@@ -170,11 +183,14 @@
   {
    "depends_on": "eval:doc.workflow_state != 'Pending for LM1' && doc.workflow_state != 'Draft'",
    "fieldname": "lm2_employee_id",
-   "fieldtype": "Data",
-   "label": "LM2 User ID"
+   "fieldtype": "Link",
+   "label": "LM2 User ID",
+   "options": "Employee"
   },
   {
-   "depends_on": "eval:doc.workflow_state != 'Pending for LM1' && doc.workflow_state != 'Draft'",
+   "depends_on": "// eval:doc.workflow_state != 'Pending for LM1' && doc.workflow_state != 'Draft'",
+   "fetch_from": "lm2_employee_id.employee_name",
+   "fetch_if_empty": 1,
    "fieldname": "lm2_employee_name",
    "fieldtype": "Data",
    "label": "LM2 Employee Name"
@@ -212,6 +228,7 @@
   {
    "fieldname": "head_hr",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Head HR",
    "options": "User"
   },
@@ -222,16 +239,20 @@
    "label": "Review given by Head HR"
   },
   {
-   "depends_on": "eval:doc.workflow_state != 'Pending for LM1' && doc.workflow_state != 'Pending for LM2' && doc.workflow_state != 'Draft'",
+   "fetch_from": "employee_id.custom_hr_head",
+   "fetch_if_empty": 1,
    "fieldname": "head_hr_employee_id",
-   "fieldtype": "Data",
-   "label": "Head HR Employee ID"
+   "fieldtype": "Link",
+   "label": "Head HR Employee ID",
+   "options": "Employee",
+   "read_only": 1
   },
   {
-   "depends_on": "eval:doc.workflow_state != 'Pending for LM1' && doc.workflow_state != 'Pending for LM2' && doc.workflow_state != 'Draft'",
+   "fetch_from": "head_hr_employee_id.employee_name",
    "fieldname": "head_hr_employee_name",
    "fieldtype": "Data",
-   "label": "Head HR Employee Name"
+   "label": "Head HR Employee Name",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_31",
@@ -252,15 +273,54 @@
    "fieldname": "issue_date",
    "fieldtype": "Date",
    "label": "Issue Date"
+  },
+  {
+   "fieldname": "hr_employee_id_who_is_initiating_renewal",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "HR Employee ID who is initiating renewal",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "line_manager_1.employee_name",
+   "fetch_if_empty": 1,
+   "fieldname": "line_manager_1_name",
+   "fieldtype": "Data",
+   "label": "Line Manager 1 Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "line_manager_2.employee_name",
+   "fetch_if_empty": 1,
+   "fieldname": "line_manager_2_name",
+   "fieldtype": "Data",
+   "label": "Line Manager 2 Name"
+  },
+  {
+   "fieldname": "cc1",
+   "fieldtype": "Data",
+   "label": "CC1"
+  },
+  {
+   "fieldname": "cc2",
+   "fieldtype": "Data",
+   "label": "CC2"
+  },
+  {
+   "fieldname": "cc3",
+   "fieldtype": "Data",
+   "label": "CC3"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-28 17:35:19.853424",
- "modified_by": "Administrator",
+ "modified": "2026-08-24 18:08:25.387782",
+ "modified_by": "sivarenisha.m@groupteampro.com",
  "module": "KBL",
  "name": "Contract Renewal Form",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
@@ -276,7 +336,9 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

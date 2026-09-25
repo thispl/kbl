@@ -19,7 +19,38 @@
   "content",
   "section_break_12",
   "salary_annexure",
-  "amended_from"
+  "annexure_template",
+  "updated_salary_annexure",
+  "amended_from",
+  "section_break_2kjj",
+  "particulars_column",
+  "basic__vda",
+  "statutory_bonus",
+  "house_rent_allowance",
+  "conveyance_allowance",
+  "gross_salary",
+  "employer_pf",
+  "employer_esi",
+  "ctc",
+  "employee_pf",
+  "employee_esi",
+  "professional_tax",
+  "total_deduction",
+  "net_pay",
+  "amount_per_month_in_rs_column",
+  "basic_vda_apa",
+  "statutory_bonus_apa",
+  "house_rent_allowance_apa",
+  "conveyance_allowance_apa",
+  "gross_salary_apa",
+  "employer_pf_apa",
+  "employer_esi_apa",
+  "ctc_apa",
+  "employee_pf_apa",
+  "employee_esi_apa",
+  "professional_tax_apa",
+  "total_deduction_apa",
+  "net_pay_apa"
  ],
  "fields": [
   {
@@ -41,7 +72,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Provision",
-   "options": "\nNo Due\nPerformance Improvement Plan\nResignation Form\nTransfer Letter\nWarning Letter\nCertificate",
+   "options": "\nNo Due\nPerformance Improvement Plan\nResignation Form\nTransfer Letter\nWarning Letter\nCertificate\nCommon Letter",
    "reqd": 1
   },
   {
@@ -78,14 +109,14 @@
   {
    "fieldname": "outward_register_number",
    "fieldtype": "Data",
-   "label": "Outward Register Number"
+   "label": "Outward Register Number",
+   "reqd": 1
   },
   {
    "default": "Today",
    "fieldname": "posting_date",
    "fieldtype": "Date",
-   "label": "Posting Date",
-   "read_only": 1
+   "label": "Posting Date"
   },
   {
    "fetch_from": "employee.designation",
@@ -112,15 +143,173 @@
    "options": "Common Letter Format",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fetch_from": "annexure_template.template",
+   "fetch_if_empty": 1,
+   "fieldname": "updated_salary_annexure",
+   "fieldtype": "Read Only",
+   "label": "Updated Salary Annexure"
+  },
+  {
+   "fieldname": "annexure_template",
+   "fieldtype": "Link",
+   "label": "Annexure Template",
+   "options": "Salary Annexure"
+  },
+  {
+   "fieldname": "section_break_2kjj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "basic__vda",
+   "fieldtype": "Currency",
+   "label": "Basic + VDA (APM)"
+  },
+  {
+   "fieldname": "statutory_bonus",
+   "fieldtype": "Currency",
+   "label": "Statutory Bonus  (APM)"
+  },
+  {
+   "fieldname": "house_rent_allowance",
+   "fieldtype": "Currency",
+   "label": "House Rent Allowance (APM)"
+  },
+  {
+   "fieldname": "conveyance_allowance",
+   "fieldtype": "Currency",
+   "label": "Conveyance Allowance (APM)"
+  },
+  {
+   "fieldname": "gross_salary",
+   "fieldtype": "Currency",
+   "label": "Gross Salary (APM)"
+  },
+  {
+   "fieldname": "employer_pf",
+   "fieldtype": "Currency",
+   "label": "Employer PF (APM)"
+  },
+  {
+   "fieldname": "employer_esi",
+   "fieldtype": "Currency",
+   "label": "Employer ESI (APM)"
+  },
+  {
+   "fieldname": "ctc",
+   "fieldtype": "Currency",
+   "label": "CTC (APM)"
+  },
+  {
+   "fieldname": "employee_pf",
+   "fieldtype": "Currency",
+   "label": "Employee PF (APM)"
+  },
+  {
+   "fieldname": "employee_esi",
+   "fieldtype": "Currency",
+   "label": "Employee ESI (APM)"
+  },
+  {
+   "fieldname": "professional_tax",
+   "fieldtype": "Currency",
+   "label": "Professional Tax (APM)"
+  },
+  {
+   "fieldname": "total_deduction",
+   "fieldtype": "Currency",
+   "label": "Total Deduction (APM)"
+  },
+  {
+   "fieldname": "net_pay",
+   "fieldtype": "Data",
+   "label": "Net Pay (APM)"
+  },
+  {
+   "fieldname": "particulars_column",
+   "fieldtype": "Column Break",
+   "label": "Particulars"
+  },
+  {
+   "fieldname": "amount_per_month_in_rs_column",
+   "fieldtype": "Column Break",
+   "label": "Amount per month (in Rs.)"
+  },
+  {
+   "fieldname": "basic_vda_apa",
+   "fieldtype": "Currency",
+   "label": "Basic + VDA (APA)"
+  },
+  {
+   "fieldname": "statutory_bonus_apa",
+   "fieldtype": "Currency",
+   "label": "Statutory Bonus (APA)"
+  },
+  {
+   "fieldname": "house_rent_allowance_apa",
+   "fieldtype": "Currency",
+   "label": "House Rent Allowance (APA)"
+  },
+  {
+   "fieldname": "conveyance_allowance_apa",
+   "fieldtype": "Currency",
+   "label": "Conveyance Allowance (APA)"
+  },
+  {
+   "fieldname": "gross_salary_apa",
+   "fieldtype": "Currency",
+   "label": "Gross Salary (APA)"
+  },
+  {
+   "fieldname": "employer_pf_apa",
+   "fieldtype": "Currency",
+   "label": "Employer PF (APA)"
+  },
+  {
+   "fieldname": "employer_esi_apa",
+   "fieldtype": "Currency",
+   "label": "Employer ESI (APA)"
+  },
+  {
+   "fieldname": "ctc_apa",
+   "fieldtype": "Currency",
+   "label": "CTC (APA)"
+  },
+  {
+   "fieldname": "employee_pf_apa",
+   "fieldtype": "Currency",
+   "label": "Employee PF (APA)"
+  },
+  {
+   "fieldname": "employee_esi_apa",
+   "fieldtype": "Currency",
+   "label": "Employee ESI (APA)"
+  },
+  {
+   "fieldname": "professional_tax_apa",
+   "fieldtype": "Currency",
+   "label": "Professional Tax (APA)"
+  },
+  {
+   "fieldname": "total_deduction_apa",
+   "fieldtype": "Currency",
+   "label": "Total Deduction (APA)"
+  },
+  {
+   "fieldname": "net_pay_apa",
+   "fieldtype": "Currency",
+   "label": "Net Pay (APA)"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-09-07 10:09:24.782002",
- "modified_by": "Administrator",
+ "modified": "2026-05-22 13:12:24.950433",
+ "modified_by": "sivarenisha.m@groupteampro.com",
  "module": "KBL",
  "name": "Common Letter Format",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -150,7 +339,9 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

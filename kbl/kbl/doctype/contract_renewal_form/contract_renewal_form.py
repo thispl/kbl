@@ -11,18 +11,23 @@ class ContractRenewalForm(Document):
         hod_user_id = frappe.db.get_value('Employee',{'name':self.reports_to},'user_id')
         line_manager_1 = frappe.db.get_value('Employee',{'name':self.line_manager_1},'user_id')
         line_manager_2 = frappe.db.get_value('Employee',{'name':self.line_manager_2},'user_id')
-        if line_manager_1:
-            approvers.append(line_manager_1)
+        # if line_manager_1:
+        #     approvers.append(line_manager_1)
         
-        if line_manager_2:
-            approvers.append(line_manager_2)
+        # if line_manager_2:
+        #     approvers.append(line_manager_2)
         
         if self.head_hr:
             approvers.append(self.head_hr)
 
         if hod_user_id:
             approvers.append(hod_user_id)
-    
+
+        cc_fields = [self.cc1, self.cc2, self.cc3]
+        for cc_email in cc_fields:
+            if cc_email:
+                approvers.append(cc_email)
+
         frappe.sendmail(
             # recipients='jothi.m@groupteampro.com',
             recipients = emp_user_id,
@@ -38,4 +43,4 @@ class ContractRenewalForm(Document):
         )
     
 
-    pass
+    # pass

@@ -31,6 +31,25 @@ frappe.ui.form.on('Common Letter Format', {
 				));
 			})
 		}
+
+		if (frm.doc.docstatus === 1) {
+				frm.add_custom_button(__("Trigger Mail"), function () {
+					frappe.confirm(
+						__("Are you sure you want to send the email for this document?"),
+						function () {
+							frappe.call({
+								method: "kbl.kbl.doctype.common_letter_format.common_letter_format.trigger_mail",
+								args: { docname: frm.doc.name },
+								callback: function (r) {
+									if (r.message) {
+										frappe.msgprint(r.message);
+									}
+								}
+							});
+						}
+					);
+				}).addClass("btn-secondary");
+			}
 	},
 
 	// provision: function(frm) {

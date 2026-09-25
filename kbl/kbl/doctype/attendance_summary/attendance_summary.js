@@ -1,6 +1,15 @@
 frappe.ui.form.on('Attendance Summary', {
 	refresh(frm){
 		frm.disable_save();
+		if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('HOD') && !frappe.user.has_role('HR Manager') && !frappe.user.has_role('HR User')) {
+			frappe.db.get_value("Employee", {'user_id': frappe.session.user}, ['employee', 'employee_name'], (r) => {
+				if (r){
+					frm.set_value('employee_id', r.employee);
+					frm.set_value('employee_name', r.employee_name);
+				}
+			});
+			frm.set_df_property('employee_id','read_only',1)
+		}
 	},
 
 	onload(frm){
@@ -9,6 +18,15 @@ frappe.ui.form.on('Attendance Summary', {
 		frm.set_value('employee_id', "");
 		frm.set_value('employee_name', "");
 		frm.trigger("fetch_emp_details");
+		if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('HOD') && !frappe.user.has_role('HR Manager') && !frappe.user.has_role('HR User')) {
+			frappe.db.get_value("Employee", {'user_id': frappe.session.user}, ['employee', 'employee_name'], (r) => {
+				if (r){
+					frm.set_value('employee_id', r.employee);
+					frm.set_value('employee_name', r.employee_name);
+				}
+			});
+			frm.set_df_property('employee_id','read_only',1)
+		}
 		frm.trigger('get_data');
 	},
 	employee_id(frm){
@@ -74,7 +92,9 @@ window.createAttendance = function(employee, date) {
 		callback: function(r) {
 			if(r.message) {
 				frappe.msgprint(r.message);
-				window.location.reload();
+				setTimeout(function() {
+                    window.location.reload();
+                }, 2000);
 			}
 		}
 	});

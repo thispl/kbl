@@ -12,8 +12,8 @@ class WarningLetter(Document):
             if count:
                 warning_count = count[0]['count'] + 1
                 frappe.db.set_value("Warning Letter", self.name, "warning", warning_count)
-    # def on_submit(self):
-    #     warning_letter_mail(self.name,self.user_id,self.department_head,self.branch_mail_id)
+    def on_submit(self):
+        warning_letter_mail(self.name,self.user_id,self.department_head,self.branch_mail_id)
 
 @frappe.whitelist()
 def warning_letter_mail(name,user_id,branch_mail_id, issue_type):
@@ -23,7 +23,7 @@ def warning_letter_mail(name,user_id,branch_mail_id, issue_type):
     recipients = [user_id]
     # issue_type = issue_type
     # cc = [dep_id, branch_mail_id] if branch_mail_id else [dep_id]
-    cc = ['hrops@kblservices.in']
+    cc = ['hrops@kblservices.in','rajkumar@kblservices.in','vijay@kblservices.in ','kavithabemineni@kblservices.in']
 
     frappe.sendmail(
         recipients=recipients,

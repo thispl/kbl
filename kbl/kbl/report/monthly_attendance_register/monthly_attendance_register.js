@@ -40,10 +40,12 @@ frappe.query_reports["Monthly Attendance Register"] = {
                         value = "<b><span style='color:#a13006	'>" + "NA" + "</span></b>";
                     else if (value == 'REJ')
                         value = "<b><span style='color:red'>" + "REJ" + "</span></b>";
+                                        
                 }
             }
     
             return value;
-        }
+        },
+
     
 };

@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from erpnext.hr.doctype.leave_application.leave_application import get_leave_details
+from hrms.hr.doctype.leave_application.leave_application import get_leave_details
 
 def execute(filters=None):
     columns = get_columns()
@@ -45,7 +45,7 @@ def get_data(filters):
                 "total_leaves": values["total_leaves"],
                 "expired_leaves": values["expired_leaves"],
                 "leaves_taken": values["leaves_taken"],
-                "pending_leaves": values["pending_leaves"],
+                "pending_leaves": values["leaves_pending_approval"],
                 "remaining_leaves": values["remaining_leaves"],
             })
 

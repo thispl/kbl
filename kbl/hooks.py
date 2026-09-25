@@ -82,9 +82,9 @@ app_include_js = "/assets/kbl/js/kbl.js"
 # Override standard doctype classes
 
 override_doctype_class = {
-	# "Payroll Entry": "kbl.kbl.overrides.PayrollEntry",
+	# "Salary Slip": "kbl.kbl.overrides.CustomSalarySlip",
 	"Job Applicant": "kbl.kbl.overrides.JobApplicant",
-
+    "Leave Application": "kbl.kbl.overrides.CustomLeaveApplication"
 }
 
 # Document Events
@@ -93,27 +93,28 @@ override_doctype_class = {
 
 doc_events = {
 	"Employee": {
-		"after_insert": ["kbl.custom.create_employee_onboarding","kbl.custom.create_salary_structure_assignment"],
-		"on_update": "kbl.custom.update_user",
+		"after_insert": ["kbl.employee_custom.create_employee_onboarding","kbl.employee_custom.create_salary_structure_assignment"],
+		"on_update": "kbl.employee_custom.update_user",
 		# "validate": "kbl.custom.inactive_employee",
-        "validate":"kbl.custom.employee_validate",
+        "validate":"kbl.employee_custom.employee_validate",
 	},
 	"Job Applicant":{
-		"after_insert": "kbl.custom.applicant_creation",
+		"after_insert": "kbl.job_application_custom.applicant_creation",
 	},
 	"Visit Report":{
-		"on_submit": "kbl.custom.visit_report",
+		"on_submit": "kbl.visitor_custom.visit_report",
 	},
 	# "Employee":{
 	# 	"after_insert":["kbl.custom.create_sick_leave_allocation","kbl.custom.create_privilege_leave_allocation"]
 	# },
 	"Attendance":{
-		"after_insert":["kbl.custom.crm_att"],
+		"after_insert":["kbl.attendance_custom.crm_att"],
         # "validate":["kbl.custom.validate_block_att"]
+        "validate":["kbl.attendance_custom.restrict_future_attendance"]
 	},
 
     "Salary Structure Assignment":{
-        "on_submit": "kbl.custom.sal_structure",
+        "on_submit": "kbl.salary_structure_custom.sal_structure",
 	},
     # "Resignation Form":{
 	# 	"on_submit":['kbl.custom.relieving_form_approval','kbl.custom.relieving_letter_mail','kbl.custom.update_status_left'],
@@ -123,17 +124,18 @@ doc_events = {
     #     "on_submit": "kbl.custom.noc_form",
 	# },
     "Job Offer":{
-        'on_submit':['kbl.custom.job_offer_emails','kbl.custom.joboffer_mail'],
-        "after_insert":'kbl.custom.attachments_applicant'
+        'on_submit':['kbl.job_offer_custom.job_offer_emails','kbl.job_offer_custom.joboffer_mail'],
+        # 'on_update':['kbl.custom.job_offer_emails','kbl.custom.joboffer_mail'],
+        "after_insert":'kbl.job_offer_custom.attachments_applicant'
 	},
     "Job Opening":{
-        "after_insert": "kbl.custom.job_opening_rename",
+        "after_insert": "kbl.job_offer_custom.job_opening_rename",
 	},
-    "Leave Application":{
-		"validate": ["kbl.custom.compoff_restriction","kbl.custom.leave_restriction_lwp_after","kbl.custom.leave_restriction_lwp_before"],
-        # "on_submit":"kbl.custom.update_events",
-        # "on_trash":"kbl.custom.remove_events",
-	},
+    # "Leave Application":{
+	# 	"validate": ["kbl.custom.compoff_restriction","kbl.custom.leave_restriction_lwp_after","kbl.custom.leave_restriction_lwp_before"],
+    #     # "on_submit":"kbl.custom.update_events",
+    #     # "on_trash":"kbl.custom.remove_events",
+	# },
     
 
 }
@@ -154,7 +156,7 @@ scheduler_events = {
 # 	],
 	"daily": [
 		# "kbl.custom.update_previous_leave_allocation_manually",
-		"kbl.custom.create_privilege_and_sick_leave_1",
+		"kbl.leave_custom.create_privilege_and_sick_leave_1",
 
 		
 		# "kbl.tasks.daily"
@@ -167,14 +169,14 @@ scheduler_events = {
 # 	]
 	"monthly": [
 		# "kbl.tasks.monthly"
-        "kbl.custom.create_privilege_leave"
+        "kbl.leave_custom.create_privilege_leave"
     ],
     "cron": {
         "00 09 * * *": [
-            "kbl.custom.contract_end_mail"
+            "kbl.mail_alerts_custom.contract_end_mail"
         ],
         "* 09 * * *": [
-            "kbl.custom.contract_renewal_alert_notify"
+            "kbl.mail_alerts_custom.contract_renewal_alert_notify"
         ],
 	}
 }
@@ -192,11 +194,11 @@ scheduler_events = {
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "kbl.event.get_events"
 # }
-jenv = {
+jinja = {
 	"methods": [
-		"get_monthly_points:kbl.custom.get_monthly_points",
-		"get_count:kbl.custom.get_count",
-		"get_date:kbl.custom.get_date"
+		"kbl.kbl.doctype.performance_improvement_plan.performance_improvement_plan.get_monthly_points",
+		"kbl.kbl.doctype.performance_improvement_plan.performance_improvement_plan.get_count",
+		"kbl.kbl.doctype.performance_improvement_plan.performance_improvement_plan.get_date"
     ]
 }
 
