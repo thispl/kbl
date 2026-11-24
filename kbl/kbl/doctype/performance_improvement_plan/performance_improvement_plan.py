@@ -16,11 +16,11 @@ def trigger_mail(name):
         doc.minimum_score=0
     if not doc.achieved_points:
         doc.achieved_points=0
-    if float(doc.minimum_score) > float(doc.achieved_points) or doc.target_based==1:
-        if doc.branch_manager_mail_id:
-            pip_mail(doc.name,doc.employee,doc.branch_manager_mail_id,doc.employee_name,doc.cc1,doc.cc2,doc.cc3,doc.relieving_from_the_services_of_the_company,doc.target_based)
-        else:
-            pip_mail(doc.name,doc.employee,None,doc.employee_name,doc.cc1,doc.cc2,doc.cc3,doc.relieving_from_the_services_of_the_company,doc.target_based)
+    # if float(doc.minimum_score) > float(doc.achieved_points) or doc.target_based==1:
+    if doc.branch_manager_mail_id:
+        pip_mail(doc.name,doc.employee,doc.branch_manager_mail_id,doc.employee_name,doc.cc1,doc.cc2,doc.cc3,doc.relieving_from_the_services_of_the_company,doc.target_based)
+    else:
+        pip_mail(doc.name,doc.employee,None,doc.employee_name,doc.cc1,doc.cc2,doc.cc3,doc.relieving_from_the_services_of_the_company,doc.target_based)
 
 
 DEFAULT_PIP_CC = [

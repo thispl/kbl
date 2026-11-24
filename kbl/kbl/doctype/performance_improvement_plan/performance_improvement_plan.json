@@ -197,9 +197,9 @@
   {
    "allow_on_submit": 1,
    "default": "0",
+   "depends_on": "eval:frappe.session.user == \"bhuvaneswari.a@groupteampro.com\"",
    "fieldname": "email_send",
    "fieldtype": "Check",
-   "hidden": 1,
    "label": "Email Send"
   },
   {
@@ -259,8 +259,8 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-21 15:03:15.831727",
- "modified_by": "Administrator",
+ "modified": "2026-10-13 17:01:33.452225",
+ "modified_by": "bhuvaneswari.a@groupteampro.com",
  "module": "KBL",
  "name": "Performance Improvement Plan",
  "owner": "Administrator",
@@ -278,7 +278,9 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

@@ -23,7 +23,7 @@ def bgv_api(doc_id,jname):
             params = {'email': str(a['email_id']),'phone': str(a['phone_number']),'gender': str(a['gender']),'address': str(a['address_3']),'dob': str(a['date_of_birth']),'father': str(a['father_husband_name']),'name': str(a['applicant_name']),'regno': str(a['register_number']),'degree': str(a['degree']),'special': str(a['specialization']),'cname': str(a['college_name']),'uname': str(a['university_name']),'courseperiod': str(a['course_period']),'yearofpass': str(a['year_of_passed']),'degcert': str(a['puc_']),'degcert': str(a['graduation_']),'experience': str(a['work_experience']),'employer': str(a['employer_name']),'addandcont': str(a['address_and_contact']),'empcode': str(a['employee_code']),'emptype': str(a['employment_type']),'empperiod': str(a['period_of_employment']),'empdesig': str(a['previous_designation']),'ctcdrawn': str(a['ctc']),'appointment': str(a['appointment_letter']),'reason': str(a['reason_for_leaving']),'ref1': str(a['reference_name_1']),'cont1': str(a['contact_of_ref1']),'des1': str(a['designation_of_ref1']),'ref2': str(a['reference_name_2']),'cont2': str(a['contact_of_ref2']),'des2': str(a['designation_of_ref2']),'address1': str(a['address_']),'city': str(a['city']),'state': str(a['state_and_country']),'aadhar': str(a['aadhar_id']),'resume': str(a['resume_attachment'])}
             encoded_params=urlencode(params)
             url=f"https://erp.teamproit.com/api/method/teampro.www.kbl_bg_entry.new_kbl_bg?{encoded_params}"
-            headers = { 'Content-Type': 'application/json','Authorization': 'token daa4a43f429c844:3b0d3fbc3c5e4ce'}
+            headers = { 'Content-Type': 'application/json','Authorization': 'token c5eb1c5be5fdab3:9fc720523f4212b'}
             response = requests.request('GET',url,headers=headers,verify=False)
             frappe.errprint(response.text)
             res = json.loads(response.text)
@@ -53,7 +53,8 @@ def bgv_api_new(doc_id, jname):
             url=f"https://erp.teamproit.com/api/method/teampro.www.kbl_bg_entry.new_kbl_bg?{encoded_params}"
             # headers = { 'Content-Type': 'application/json','Authorization': 'token daa4a43f429c844:3b0d3fbc3c5e4ce'}
             # headers = { 'Content-Type': 'application/json','Authorization': 'token daa4a43f429c844:10f7c9171d9b72d'}
-            headers = { 'Content-Type': 'application/json','Authorization': 'token 7c4cc198ba62978:9913d5d1302f7b2'}
+            # headers = { 'Content-Type': 'application/json','Authorization': 'token 7c4cc198ba62978:9913d5d1302f7b2'}
+            headers = { 'Content-Type': 'application/json','Authorization': 'token 3c11a69ff5a0e25:ad6a349bebd87b5'}
             response = requests.request('GET',url,headers=headers,verify=False)
             # frappe.errprint(response.text)
             res = json.loads(response.text)

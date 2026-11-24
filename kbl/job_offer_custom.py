@@ -246,3 +246,17 @@ def attachments_applicant(doc,method):
 def job_opening_rename(doc,method):
     # job opening will be renamed as same as it's job title after it is created
     frappe.rename_doc("Job Opening",doc.name,doc.job_title,force=1)
+
+
+@frappe.whitelist()
+def validate_applicant_ceo_approval(doc,method):
+    # block Job Offer CEO approval until the linked Job Applicant is approved by CEO
+    if doc.workflow_state == "Approved by CEO" and doc.job_applicant:
+        applicant_state = frappe.db.get_value("Job Applicant",doc.job_applicant,"workflow_state")
+        if applicant_state != "Approved by CEO":
+            frappe.throw(
+                _("Job Applicant {0} is not approved by CEO (current state: {1}). Job Offer cannot be approved.").format(
+                    frappe.bold(doc.job_applicant),frappe.bold(applicant_state or "-")
+                ),
+                title=_("Approval Restricted"),
+            )

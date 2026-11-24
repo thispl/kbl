@@ -31,7 +31,7 @@ app_include_js = "/assets/kbl/js/kbl.js"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Job Applicant" : "public/js/job_applicant.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -125,6 +125,7 @@ doc_events = {
 	# },
     "Job Offer":{
         'on_submit':['kbl.job_offer_custom.job_offer_emails','kbl.job_offer_custom.joboffer_mail'],
+        'before_submit':'kbl.job_offer_custom.validate_applicant_ceo_approval',
         # 'on_update':['kbl.custom.job_offer_emails','kbl.custom.joboffer_mail'],
         "after_insert":'kbl.job_offer_custom.attachments_applicant'
 	},

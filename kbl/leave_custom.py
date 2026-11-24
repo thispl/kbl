@@ -165,13 +165,15 @@ def create_privilege_and_sick_leave_1():
     last_day = calendar.monthrange(current_date.year, month)[1]
 
     if day == last_day:
+        # On month-end, process everyone whose accrual day is today or does not
+        # exist this month (e.g. DOJ day 30 on Sep-30, DOJ day 29/30/31 in Feb)
         emp = frappe.db.sql("""
             SELECT name, employee_name, date_of_joining, custom_max_pl_allowed
-            FROM `tabEmployee` 
-            WHERE 
-                DAY(date_of_joining) = DAY(LAST_DAY(date_of_joining))
+            FROM `tabEmployee`
+            WHERE
+                DAY(date_of_joining) >= %(day)s
                 AND status = 'Active'
-        """)
+        """, {'day': day})
     else:
         emp = frappe.db.sql("""
             SELECT name, employee_name, date_of_joining, custom_max_pl_allowed
@@ -221,11 +223,15 @@ def create_privilege_and_sick_leave_1():
 
         policy_date = date(2026, 4, 1)
 
+        # Day of month this employee accrues on (month-end if DOJ day
+        # does not exist in the current month, e.g. DOJ 31st in September)
+        due_day = min(doj.day, last_day)
+
         # ================= PL =================
         if (
             (doj < policy_date)
             or
-            (doj >= policy_date and current_date >= doj_plus_six and current_date.day == doj.day)
+            (doj >= policy_date and current_date >= doj_plus_six and current_date.day == due_day)
         ):
 
             # Old employees -> allocation starts from 01-Apr-2026
@@ -284,9 +290,9 @@ def create_privilege_and_sick_leave_1():
 
         # ================= SL (1 MONTH) =================
         # if current_date == doj_plus_one:
-        if current_date >= doj_plus_one and current_date.day == doj.day:
+        if current_date >= doj_plus_one and current_date.day == due_day:
 
-            from_date = doj_plus_one 
+            from_date = doj_plus_one
             print("SL:")
             print(from_date)
             print(to_date)
@@ -333,6 +339,148 @@ from hrms.hr.doctype.leave_allocation.leave_allocation import OverlapError
 def check_overlap(leave_allocation, check_date):
     # Your implementation here
     pass
+
+
+@frappe.whitelist()
+def reconcile_missed_leave_accruals(dry_run=1, employee_id=None):
+    """
+    Backfill PL/SL accruals skipped on month-end dates by the old
+    month-end logic in create_privilege_and_sick_leave_1.
+
+    Two ways a month's accrual was lost:
+      - OUTER bug: the accrual day fell on month-end (doj.day >= last day
+        of month) but the old month-end query did not select the employee
+        (doj.day != last day of the DOJ month). Lost both PL and SL.
+      - INNER bug: the employee WAS selected on month-end (doj.day == last
+        day of the DOJ month) but doj.day > last day of current month, so
+        the inner `current_date.day == doj.day` check failed. Lost SL
+        always, and PL only for new joiners (doj >= 2026-04-01, whose PL
+        condition had the same day check).
+
+    Only due dates on/after the leave allocation's creation date are
+    backfilled (earlier ones are assumed settled by the manual credits
+    given when the allocation was created). A due date is also skipped
+    if a positive allocation ledger entry already exists on that date.
+    """
+    dry_run = int(dry_run)
+    today = date.today()
+    period_start = date(2026, 4, 1)
+    to_date = date(2026, 12, 31)
+
+    filters = "AND status = 'Active'"
+    params = {}
+    if employee_id:
+        filters = "AND name = %(emp)s AND status = 'Active'"
+        params = {"emp": employee_id}
+
+    employees = frappe.db.sql(f"""
+        SELECT name, employee_name, date_of_joining, custom_max_pl_allowed
+        FROM `tabEmployee`
+        WHERE 1=1 {filters}
+    """, params, as_dict=True)
+
+    report = []
+    applied = []
+
+    for e in employees:
+        doj = e.date_of_joining
+        doj_month_last_day = calendar.monthrange(doj.year, doj.month)[1]
+        doj_plus_one = add_months(doj, 1)
+        doj_plus_six = add_months(doj, 6)
+
+        months = []
+        cur = period_start
+        while cur <= today:
+            months.append((cur.year, cur.month))
+            cur = add_months(cur, 1)
+
+        for (y, m) in months:
+            last_day_of_month = calendar.monthrange(y, m)[1]
+            due_date = date(y, m, min(doj.day, last_day_of_month))
+            if due_date > today:
+                continue
+
+            missed_outer = (doj.day >= last_day_of_month
+                            and doj.day != doj_month_last_day)
+            missed_inner = (doj.day > last_day_of_month
+                            and doj.day == doj_month_last_day)
+
+            def already_credited(leave_type):
+                return frappe.db.sql("""
+                    SELECT name FROM `tabLeave Ledger Entry`
+                    WHERE employee = %(emp)s
+                      AND transaction_type = 'Leave Allocation'
+                      AND leave_type = %(lt)s
+                      AND leaves > 0
+                      AND DATE(creation) = %(d)s
+                    LIMIT 1
+                """, {"emp": e.name, "lt": leave_type, "d": due_date})
+
+            # ---------- PL ----------
+            pl_missed = missed_outer or (missed_inner and doj >= period_start)
+            pl_eligible = (doj < period_start) or (due_date >= doj_plus_six)
+            if pl_missed and pl_eligible:
+                pl_alloc = frappe.get_all(
+                    "Leave Allocation",
+                    filters={"employee": e.name, "leave_type": "Privilege Leave",
+                             "to_date": ("<=", to_date), "docstatus": 1},
+                    order_by="to_date desc", limit_page_length=1)
+                if pl_alloc:
+                    la = frappe.get_doc("Leave Allocation", pl_alloc[0].name)
+                    if due_date >= getdate(la.creation) and not already_credited("Privilege Leave"):
+                        if e.custom_max_pl_allowed == 1:
+                            amt = 1.5
+                        else:
+                            amt = min(1.5, max(0, 18 - la.new_leaves_allocated))
+                        report.append({
+                            "employee": e.name, "leave_type": "Privilege Leave",
+                            "missed_date": str(due_date), "amount": amt,
+                            "allocation": la.name,
+                            "current_allocated": la.new_leaves_allocated})
+                        if not dry_run and amt > 0:
+                            la.new_leaves_allocated += amt
+                            la.total_leaves_allocated += amt
+                            la.save(ignore_permissions=True)
+                            applied.append((e.name, "Privilege Leave", str(due_date), amt))
+                else:
+                    report.append({"employee": e.name, "leave_type": "Privilege Leave",
+                                   "missed_date": str(due_date),
+                                   "note": "NO ALLOCATION - needs manual creation"})
+
+            # ---------- SL ----------
+            sl_missed = missed_outer or missed_inner
+            if sl_missed and due_date >= doj_plus_one:
+                sl_alloc = frappe.get_all(
+                    "Leave Allocation",
+                    filters={"employee": e.name, "leave_type": "Sick Leave",
+                             "to_date": ("<=", to_date), "docstatus": 1},
+                    order_by="to_date desc", limit_page_length=1)
+                if sl_alloc:
+                    la = frappe.get_doc("Leave Allocation", sl_alloc[0].name)
+                    if due_date >= getdate(la.creation) and not already_credited("Sick Leave"):
+                        amt = min(1, max(0, 7 - la.new_leaves_allocated))
+                        report.append({
+                            "employee": e.name, "leave_type": "Sick Leave",
+                            "missed_date": str(due_date), "amount": amt,
+                            "allocation": la.name,
+                            "current_allocated": la.new_leaves_allocated})
+                        if not dry_run and amt > 0:
+                            la.new_leaves_allocated += amt
+                            la.total_leaves_allocated += amt
+                            la.save(ignore_permissions=True)
+                            applied.append((e.name, "Sick Leave", str(due_date), amt))
+                else:
+                    report.append({"employee": e.name, "leave_type": "Sick Leave",
+                                   "missed_date": str(due_date),
+                                   "note": "NO ALLOCATION - needs manual creation"})
+
+    for row in report:
+        print(row)
+    print(f"\n{'DRY RUN - ' if dry_run else ''}Total missed accrual entries: {len(report)}")
+    if not dry_run:
+        frappe.db.commit()
+        print(f"Applied {len(applied)} corrections")
+    return report
 
 
 @frappe.whitelist()
@@ -403,13 +551,15 @@ def create_privilege_and_sick_leave_testing():
     last_day = calendar.monthrange(current_date.year, month)[1]
 
     if day == last_day:
+        # On month-end, process everyone whose accrual day is today or does not
+        # exist this month (e.g. DOJ day 30 on Sep-30, DOJ day 29/30/31 in Feb)
         emp = frappe.db.sql("""
             SELECT name, employee_name, date_of_joining, custom_max_pl_allowed
-            FROM `tabEmployee` 
-            WHERE 
-                DAY(date_of_joining) = DAY(LAST_DAY(date_of_joining))
+            FROM `tabEmployee`
+            WHERE
+                DAY(date_of_joining) >= %(day)s
                 AND status = 'Active'
-        """)
+        """, {'day': day})
     else:
         emp = frappe.db.sql("""
             SELECT name, employee_name, date_of_joining, custom_max_pl_allowed
