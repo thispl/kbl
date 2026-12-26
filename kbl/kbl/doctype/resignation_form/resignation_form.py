@@ -23,7 +23,9 @@ class ResignationForm(Document):
 		hod=frappe.db.get_value("Employee",{"name":self.reports_to},['user_id'])
 		frappe.sendmail(
 					recipients=self.user_id,
-					cc='',  
+					cc='',
+					doctype="Resignation Form",
+					name=self.name,
 					subject='Acceptance of Resignation',
 					message="""
 						<p style="font-family:Calibri, sans-serif;"><b>Dear {},</b><br><br>
@@ -58,6 +60,8 @@ class ResignationForm(Document):
 			frappe.sendmail(
 				recipients=[hod],
 				cc='',
+				doctype="Resignation Form",
+				name=self.name,
 				subject='Resignation Alert',
 				message=message
 			)
@@ -105,6 +109,8 @@ def relieving_letter_mail(name,user_id,branch_mail,employee_name):
 	frappe.sendmail(
 				recipients=user_id,
 				cc=branch_mail,
+				doctype="Resignation Form",
+				name=name,
 				subject='Relieving Letter ',
 				message="""
 					<p style="font-family:Calibri, sans-serif;"><b>Dear {},</b><br><br>

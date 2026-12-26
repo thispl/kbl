@@ -60,6 +60,8 @@ def warning_letter_mail(name, user_id, branch_mail_id, issue_type):
         cc=cc,
         subject=issue_type,
         message=message,
+        doctype="Warning Letter",
+        name=name,
         now=True,
         attachments=[frappe.attach_print("Warning Letter", name, file_name=name, print_format="Warning Letter")]
     )

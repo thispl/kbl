@@ -57,7 +57,8 @@ doctype_js = {"Job Applicant" : "public/js/job_applicant.js"}
 # ------------
 
 # before_install = "kbl.install.before_install"
-# after_install = "kbl.install.after_install"
+after_install = "kbl.custom_fields.sync_job_offer_compensation_customizations"
+after_migrate = "kbl.custom_fields.sync_job_offer_compensation_customizations"
 
 # Desk Notifications
 # ------------------
